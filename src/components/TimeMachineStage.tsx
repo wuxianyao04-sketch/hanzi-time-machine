@@ -191,7 +191,7 @@ export function TimeMachineStage({
   };
 
   return (
-    <section className="museum-card xuan-paper-surface rounded-2xl p-5 sm:p-6">
+    <section className="museum-card xuan-paper-surface flex h-full flex-col rounded-2xl p-5 sm:p-6">
       {/* 极简一行本义引言 */}
       <div className="mb-4 flex items-baseline gap-2.5">
         <span className="seal-stamp shrink-0 rounded px-1.5 py-0.5 font-serif-sc text-[11px] font-bold">
@@ -201,7 +201,7 @@ export function TimeMachineStage({
       </div>
 
       {/* 纯净展陈画框 */}
-      <div className="relative mb-5 flex min-h-[280px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#1F1C18]/8 bg-[#FAF6EE]/80 sm:min-h-[320px]">
+      <div className="relative mb-5 flex min-h-[260px] flex-1 flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#1F1C18]/8 bg-[#FAF6EE]/80 sm:min-h-[296px]">
         {frame.activeStage && (
           <EraBackdropPattern eraId={frame.activeStage.id} color={frame.blendedColor} />
         )}

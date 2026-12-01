@@ -169,8 +169,8 @@ export function HeaderSearch({
 
         {errorHint && <p className="pb-1.5 text-center text-xs text-[#B83B2A]">{errorHint}</p>}
 
-        {/* 第二行：极素雅单字横向快切带 */}
-        <div className="subtle-scroll flex items-center gap-1 overflow-x-auto border-t border-[#1F1C18]/6 py-1.5">
+        {/* 第二行：极素雅单字横向快切带（大屏居中对称） */}
+        <div className="subtle-scroll flex items-center gap-1 overflow-x-auto border-t border-[#1F1C18]/6 py-1.5 lg:justify-center">
           {availableChars.map((item) => {
             const isSelected = item.char === currentChar;
             return (

@@ -37,9 +37,9 @@ export function StrokePracticeCard({ char }: StrokePracticeCardProps) {
 
     try {
       const writer = HanziWriter.create(el, char, {
-        width: 224,
-        height: 224,
-        padding: 14,
+        width: 244,
+        height: 244,
+        padding: 16,
         showOutline: true,
         showCharacter: true,
         strokeColor: '#1F1C18',
@@ -154,9 +154,9 @@ export function StrokePracticeCard({ char }: StrokePracticeCardProps) {
   };
 
   return (
-    <div className="flex flex-col items-center py-2">
+    <div className="flex h-full flex-col items-center justify-center py-3">
       {/* 居中米字格画布 + 右上角极简微图标 */}
-      <div className="relative flex h-[232px] w-[232px] items-center justify-center overflow-hidden rounded-2xl border border-[#B83B2A]/35 bg-[#FAF6EE]">
+      <div className="relative flex h-[256px] w-[256px] items-center justify-center overflow-hidden rounded-2xl border border-[#B83B2A]/35 bg-[#FAF6EE]">
         <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-30" viewBox="0 0 224 224">
           <line x1="112" y1="0" x2="112" y2="224" stroke="#B83B2A" strokeWidth="0.9" strokeDasharray="4 4" />
           <line x1="0" y1="112" x2="224" y2="112" stroke="#B83B2A" strokeWidth="0.9" strokeDasharray="4 4" />

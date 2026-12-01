@@ -153,10 +153,10 @@ export default function App() {
             initial={{ opacity: 0.72, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22 }}
-            className="grid items-start gap-6 lg:grid-cols-12"
+            className="grid items-stretch gap-6 lg:grid-cols-2"
           >
-            {/* 左栏：五体形变时间轴舞台 */}
-            <div className="lg:col-span-7">
+            {/* 左页：五体形变时间轴舞台 */}
+            <div className="flex flex-col">
               <TimeMachineStage
                 entry={currentEntry}
                 aiEnabled={aiConfig.enabled && Boolean(aiConfig.apiKey.trim())}
@@ -166,12 +166,12 @@ export default function App() {
               />
             </div>
 
-            {/* 右栏：一体式典藏知识卷轴（字头 + 三分页切换） */}
-            <aside className="museum-card overflow-hidden rounded-2xl lg:col-span-5">
+            {/* 右页：等宽等高一体式典藏知识卷轴 */}
+            <aside className="museum-card flex h-full flex-col overflow-hidden rounded-2xl">
               <PronunciationCard entry={currentEntry} />
 
               {/* 雅致三标签分页栏 */}
-              <div className="grid grid-cols-3 border-y border-[#1F1C18]/8 px-5">
+              <div className="grid shrink-0 grid-cols-3 border-y border-[#1F1C18]/8 px-5">
                 {SCROLL_TABS.map((t) => {
                   const active = activeTab === t.id;
                   return (
@@ -194,8 +194,8 @@ export default function App() {
                 })}
               </div>
 
-              {/* 当前分页内容区 */}
-              <div className="p-5">
+              {/* 当前分页内容区（与左页等高撑满，切换分页不抖动） */}
+              <div className="subtle-scroll flex-1 overflow-y-auto p-5 sm:p-6">
                 {activeTab === 'stroke' && <StrokePracticeCard char={currentEntry.char} />}
                 {activeTab === 'story' && <EtymologyStoryCard entry={currentEntry} />}
                 {activeTab === 'words' && <WordsAndIdiomsCard entry={currentEntry} />}
