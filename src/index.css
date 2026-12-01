@@ -20,9 +20,8 @@
     background-color: var(--paper-bg);
     color: var(--ink-primary);
     background-image:
-      radial-gradient(circle at 12% 8%, rgba(197, 155, 67, 0.08), transparent 42%),
-      radial-gradient(circle at 88% 18%, rgba(58, 107, 92, 0.07), transparent 38%),
-      radial-gradient(circle at 50% 92%, rgba(184, 59, 42, 0.05), transparent 45%);
+      radial-gradient(circle at 15% 10%, rgba(197, 155, 67, 0.06), transparent 45%),
+      radial-gradient(circle at 85% 20%, rgba(58, 107, 92, 0.05), transparent 42%);
     min-height: 100vh;
   }
 }
@@ -35,36 +34,35 @@
   font-family: "Kaiti SC", "STKaiti", "KaiTi", "FangSong", "Songti SC", "Noto Serif CJK SC", serif;
 }
 
-/* 宣纸微颗粒质感 */
+/* 宣纸极淡质感 */
 .xuan-paper-surface {
   background-color: var(--paper-card);
   background-image:
-    radial-gradient(rgba(31, 28, 24, 0.03) 1px, transparent 0),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(239, 232, 218, 0.25) 100%);
-  background-size: 22px 22px, 100% 100%;
+    radial-gradient(rgba(31, 28, 24, 0.022) 1px, transparent 0),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(239, 232, 218, 0.16) 100%);
+  background-size: 24px 24px, 100% 100%;
 }
 
-/* 博物馆展柜边框 */
+/* 博物馆克制展板 */
 .museum-card {
-  background-color: rgba(252, 249, 242, 0.92);
-  border: 1px solid rgba(31, 28, 24, 0.11);
+  background-color: rgba(252, 249, 242, 0.94);
+  border: 1px solid rgba(31, 28, 24, 0.08);
   box-shadow:
-    0 1px 2px rgba(31, 28, 24, 0.04),
-    0 12px 32px -16px rgba(31, 28, 24, 0.1);
+    0 1px 2px rgba(31, 28, 24, 0.03),
+    0 10px 28px -18px rgba(31, 28, 24, 0.12);
 }
 
 /* 朱砂印章 */
 .seal-stamp {
-  border: 1.5px solid var(--cinnabar);
+  border: 1px solid rgba(184, 59, 42, 0.72);
   color: var(--cinnabar);
-  background: rgba(184, 59, 42, 0.04);
-  box-shadow: inset 0 0 0 1px rgba(184, 59, 42, 0.18);
+  background: rgba(184, 59, 42, 0.03);
 }
 
 .seal-stamp-solid {
   background-color: var(--cinnabar);
   color: #fcf9f2;
-  box-shadow: 0 2px 8px rgba(184, 59, 42, 0.28);
+  box-shadow: 0 2px 6px rgba(184, 59, 42, 0.22);
 }
 
 .writing-vertical {
@@ -72,19 +70,19 @@
   text-orientation: upright;
 }
 
-/* 新中式时空滑块 */
+/* 极简时空滑块 */
 input[type="range"].era-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
+  height: 4px;
   border-radius: 999px;
   background: linear-gradient(
     90deg,
     #9a7b4f 0%,
-    #3a6b5c 25%,
-    #2c2a29 50%,
-    #475b63 75%,
+    #3a6b5c 28%,
+    #2c2a29 52%,
+    #475b63 76%,
     #b83b2a 100%
   );
   outline: none;
@@ -94,48 +92,46 @@ input[type="range"].era-slider {
 input[type="range"].era-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: #fcf9f2;
-  border: 3px solid #b83b2a;
-  box-shadow: 0 2px 10px rgba(184, 59, 42, 0.35);
+  border: 2.5px solid #b83b2a;
+  box-shadow: 0 1px 6px rgba(184, 59, 42, 0.3);
   cursor: grab;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 input[type="range"].era-slider::-webkit-slider-thumb:hover {
   transform: scale(1.14);
-  box-shadow: 0 3px 14px rgba(184, 59, 42, 0.45);
 }
 
 input[type="range"].era-slider::-webkit-slider-thumb:active {
   cursor: grabbing;
-  transform: scale(1.08);
 }
 
 input[type="range"].era-slider::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: #fcf9f2;
-  border: 3px solid #b83b2a;
-  box-shadow: 0 2px 10px rgba(184, 59, 42, 0.35);
+  border: 2.5px solid #b83b2a;
+  box-shadow: 0 1px 6px rgba(184, 59, 42, 0.3);
   cursor: grab;
 }
 
-/* 优雅细滚动条 */
+/* 隐藏/极淡横向滚动条 */
 .subtle-scroll::-webkit-scrollbar {
-  height: 5px;
-  width: 5px;
+  height: 4px;
+  width: 4px;
 }
 .subtle-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 .subtle-scroll::-webkit-scrollbar-thumb {
-  background: rgba(31, 28, 24, 0.16);
+  background: rgba(31, 28, 24, 0.12);
   border-radius: 999px;
 }
 .subtle-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(184, 59, 42, 0.4);
+  background: rgba(184, 59, 42, 0.35);
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, CheckCircle2, Database, Sparkles } from 'lucide-react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import type { AiConfig, CharacterEntry, CharacterIndexItem } from './types/hanzi';
 import {
   getAllAvailableIndexItems,
@@ -18,9 +18,18 @@ import { AiSettingsModal } from './components/AiSettingsModal';
 import { CharacterStudioModal } from './components/CharacterStudioModal';
 import { BookmarkExportModal } from './components/BookmarkExportModal';
 
+type ScrollTab = 'stroke' | 'story' | 'words';
+
+const SCROLL_TABS: { id: ScrollTab; label: string }[] = [
+  { id: 'stroke', label: '笔顺描红' },
+  { id: 'story', label: '字源典故' },
+  { id: 'words', label: '词语成语' },
+];
+
 export default function App() {
   const [availableChars, setAvailableChars] = useState<CharacterIndexItem[]>([]);
   const [currentEntry, setCurrentEntry] = useState<CharacterEntry | null>(null);
+  const [activeTab, setActiveTab] = useState<ScrollTab>('stroke');
   const [aiConfig, setAiConfig] = useState<AiConfig>(() => loadAiConfig());
 
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
@@ -33,7 +42,7 @@ export default function App() {
     setToast({ type, text });
     window.setTimeout(() => {
       setToast((prev) => (prev?.text === text ? null : prev));
-    }, 3600);
+    }, 3400);
   }, []);
 
   const refreshIndex = useCallback(async () => {
@@ -50,7 +59,6 @@ export default function App() {
       }
       setCurrentEntry(resolved);
 
-      // 若是 L2 非精选字且用户已开启 AI 引擎，自动后台补全深度典故
       if (resolved.source === 'local' && aiConfig.enabled && aiConfig.apiKey.trim()) {
         setIsEnrichingAi(true);
         try {
@@ -60,7 +68,7 @@ export default function App() {
         } catch (err) {
           showToast(
             'err',
-            `AI 补全失败，已为您保留本地笔顺与读音：${err instanceof Error ? err.message : ''}`
+            `AI 补全失败，已保留本地笔顺与读音：${err instanceof Error ? err.message : ''}`
           );
         } finally {
           setIsEnrichingAi(false);
@@ -81,7 +89,7 @@ export default function App() {
   const handleSaveAiConfig = (next: AiConfig) => {
     setAiConfig(next);
     saveAiConfig(next);
-    showToast('ok', next.enabled ? 'AI 字源引擎配置已保存并启用' : 'AI 设置已更新');
+    showToast('ok', next.enabled ? 'AI 字源引擎已启用' : 'AI 设置已更新');
   };
 
   const handleTriggerAiEnrich = async () => {
@@ -94,7 +102,8 @@ export default function App() {
     try {
       const enriched = await fetchAiCharacterEnrichment(currentEntry.char, currentEntry, aiConfig);
       setCurrentEntry(enriched);
-      showToast('ok', `已通过 AI 为「${currentEntry.char}」生成完整字源与典故`);
+      setActiveTab('story');
+      showToast('ok', `已通过 AI 为「${currentEntry.char}」生成字源典故`);
     } catch (err) {
       showToast('err', err instanceof Error ? err.message : 'AI 生成失败');
     } finally {
@@ -106,11 +115,11 @@ export default function App() {
     saveStudioCharacter(entry);
     await refreshIndex();
     setCurrentEntry(entry);
-    showToast('ok', `已将「${entry.char}」注入本地字库并立即呈现！`);
+    showToast('ok', `已将「${entry.char}」注入字库并立即呈现`);
   };
 
   return (
-    <div className="min-h-screen pb-14">
+    <div className="min-h-screen pb-10">
       <HeaderSearch
         currentChar={currentEntry?.char ?? '日'}
         availableChars={availableChars}
@@ -121,9 +130,8 @@ export default function App() {
         onOpenBookmarkModal={() => setIsBookmarkModalOpen(true)}
       />
 
-      {/* 全局轻提示 */}
       {toast && (
-        <div className="fixed right-4 bottom-5 z-50 flex items-center gap-2 rounded-xl border border-[#1F1C18]/15 bg-[#1F1C18] px-4 py-2.5 text-xs text-[#FCF9F2] shadow-xl">
+        <div className="fixed right-4 bottom-5 z-50 flex items-center gap-2 rounded-xl bg-[#1F1C18] px-4 py-2.5 text-xs text-[#FCF9F2] shadow-lg">
           {toast.type === 'ok' ? (
             <CheckCircle2 className="h-4 w-4 text-[#6EC2A6]" />
           ) : (
@@ -133,22 +141,22 @@ export default function App() {
         </div>
       )}
 
-      {/* 主体展陈双栏 */}
-      <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+      {/* 极简一屏双栏展陈：左五体演变舞台 + 右一体式知识卷轴 */}
+      <main className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-6">
         {!currentEntry ? (
-          <div className="flex min-h-[420px] items-center justify-center font-serif-sc text-base text-[#8A8175]">
+          <div className="flex min-h-[420px] items-center justify-center font-serif-sc text-sm text-[#8A8175]">
             正在展开三千年字源画卷…
           </div>
         ) : (
           <motion.div
             key={currentEntry.char}
-            initial={{ opacity: 0.65, y: 8 }}
+            initial={{ opacity: 0.72, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.22 }}
             className="grid items-start gap-6 lg:grid-cols-12"
           >
-            {/* 左栏：核心汉字时光机五体演变舞台 + 典故卷轴 */}
-            <div className="space-y-6 lg:col-span-7">
+            {/* 左栏：五体形变时间轴舞台 */}
+            <div className="lg:col-span-7">
               <TimeMachineStage
                 entry={currentEntry}
                 aiEnabled={aiConfig.enabled && Boolean(aiConfig.apiKey.trim())}
@@ -156,41 +164,52 @@ export default function App() {
                 onTriggerAiEnrich={() => void handleTriggerAiEnrich()}
                 onOpenStudioForChar={() => setIsStudioModalOpen(true)}
               />
-
-              <EtymologyStoryCard entry={currentEntry} />
             </div>
 
-            {/* 右栏：读音结构 + 笔顺描红 + 词语成语 */}
-            <div className="space-y-6 lg:col-span-5">
+            {/* 右栏：一体式典藏知识卷轴（字头 + 三分页切换） */}
+            <aside className="museum-card overflow-hidden rounded-2xl lg:col-span-5">
               <PronunciationCard entry={currentEntry} />
-              <StrokePracticeCard char={currentEntry.char} />
-              <WordsAndIdiomsCard entry={currentEntry} />
-            </div>
+
+              {/* 雅致三标签分页栏 */}
+              <div className="grid grid-cols-3 border-y border-[#1F1C18]/8 px-5">
+                {SCROLL_TABS.map((t) => {
+                  const active = activeTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setActiveTab(t.id)}
+                      className={`relative py-3 font-serif-sc text-sm transition ${
+                        active
+                          ? 'font-bold text-[#B83B2A]'
+                          : 'text-[#6B6358] hover:text-[#1F1C18]'
+                      }`}
+                    >
+                      {t.label}
+                      {active && (
+                        <span className="absolute right-6 bottom-0 left-6 h-0.5 rounded-full bg-[#B83B2A]" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* 当前分页内容区 */}
+              <div className="p-5">
+                {activeTab === 'stroke' && <StrokePracticeCard char={currentEntry.char} />}
+                {activeTab === 'story' && <EtymologyStoryCard entry={currentEntry} />}
+                {activeTab === 'words' && <WordsAndIdiomsCard entry={currentEntry} />}
+              </div>
+            </aside>
           </motion.div>
         )}
 
-        {/* 底部架构背书条（供比赛评委直观了解系统技术栈与字库扩展能力） */}
-        <footer className="mt-10 rounded-2xl border border-[#1F1C18]/10 bg-[#EFE8DA]/55 px-5 py-4 text-xs text-[#5C554C]">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Database className="h-4 w-4 text-[#3A6B5C]" />
-              <span>
-                <strong>三层可扩展字库架构：</strong>L1 离线典藏五体 JSON（已收录 {availableChars.length} 字） · L2 9,500+ 汉字笔顺描红与多音字 · L3 可选 AI 实时典故与 Python 字体批量扩库管线
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsStudioModalOpen(true)}
-              className="inline-flex items-center gap-1 font-medium text-[#B83B2A] hover:underline"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>体验零代码扩展新汉字 →</span>
-            </button>
-          </div>
+        {/* 极淡文化落款 */}
+        <footer className="mt-8 text-center font-serif-sc text-xs tracking-widest text-[#8A8175]/75">
+          汉字时光机 · 跨越三千年的字源之旅
         </footer>
       </main>
 
-      {/* 弹窗层 */}
       <AiSettingsModal
         isOpen={isAiModalOpen}
         config={aiConfig}
