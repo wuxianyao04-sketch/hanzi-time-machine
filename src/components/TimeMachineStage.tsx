@@ -106,11 +106,17 @@ export function TimeMachineStage({
 }: TimeMachineStageProps) {
   const [progress, setProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [tweenTarget, setTweenTarget] = useState<number | null>(null);
   const [speedIdx, setSpeedIdx] = useState(0);
 
   const rafRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number | null>(null);
-  const tweenTargetRef = useRef<number | null>(null);
+  const progressRef = useRef(0);
+
+  const updateProgress = useCallback((next: number) => {
+    progressRef.current = next;
+    setProgress(next);
+  }, []);
 
   const speed = SPEEDS[speedIdx];
   const stages = entry.stages ?? [];
@@ -125,14 +131,14 @@ export function TimeMachineStage({
   );
 
   useEffect(() => {
-    setProgress(0);
-    tweenTargetRef.current = null;
+    updateProgress(0);
+    setTweenTarget(null);
     lastTimeRef.current = null;
     setIsPlaying(hasVectorMorph);
-  }, [entry.char, hasVectorMorph]);
+  }, [entry.char, hasVectorMorph, updateProgress]);
 
   useEffect(() => {
-    if (!isPlaying && tweenTargetRef.current === null) {
+    if (!isPlaying && tweenTarget === null) {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       lastTimeRef.current = null;
       return;
@@ -145,25 +151,22 @@ export function TimeMachineStage({
       const dt = Math.min((now - lastTimeRef.current) / 1000, 0.05);
       lastTimeRef.current = now;
 
-      if (tweenTargetRef.current !== null) {
-        const target = tweenTargetRef.current;
-        setProgress((prev) => {
-          const diff = target - prev;
-          if (Math.abs(diff) < 0.004) {
-            tweenTargetRef.current = null;
-            return target;
-          }
-          return prev + diff * Math.min(1, dt * 9.5);
-        });
+      if (tweenTarget !== null) {
+        const diff = tweenTarget - progressRef.current;
+        if (Math.abs(diff) < 0.004) {
+          updateProgress(tweenTarget);
+          setTweenTarget(null);
+          return;
+        }
+        updateProgress(progressRef.current + diff * Math.min(1, dt * 10));
       } else if (isPlaying) {
-        setProgress((prev) => {
-          const next = prev + dt * 0.14 * speed;
-          if (next >= 1) {
-            setIsPlaying(false);
-            return 1;
-          }
-          return next;
-        });
+        const next = progressRef.current + dt * 0.14 * speed;
+        if (next >= 1) {
+          updateProgress(1);
+          setIsPlaying(false);
+          return;
+        }
+        updateProgress(next);
       }
 
       rafRef.current = requestAnimationFrame(tick);
@@ -173,7 +176,7 @@ export function TimeMachineStage({
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [isPlaying, speed]);
+  }, [isPlaying, speed, tweenTarget, updateProgress]);
 
   const frame = useMemo(() => {
     if (compiled) {
@@ -203,17 +206,13 @@ export function TimeMachineStage({
       setIsPlaying(false);
       const target = clampedIdx / (stages.length - 1);
       if (hasVectorMorph) {
-        tweenTargetRef.current = target;
-        setProgress((p) =>
-          Math.abs(p - target) < 0.001 ? target : p + (target > p ? 0.0005 : -0.0005)
-        );
+        setTweenTarget(target);
       } else {
-        // 非矢量字直接瞬间干脆切到目标朝代，零延迟
-        tweenTargetRef.current = null;
-        setProgress(target);
+        setTweenTarget(null);
+        updateProgress(target);
       }
     },
-    [stages.length, hasVectorMorph]
+    [stages.length, hasVectorMorph, updateProgress]
   );
 
   const handlePrevEra = useCallback(() => {
@@ -240,9 +239,9 @@ export function TimeMachineStage({
   }, [handlePrevEra, handleNextEra]);
 
   const handleTogglePlay = () => {
-    tweenTargetRef.current = null;
-    if (!isPlaying && progress >= 0.995) {
-      setProgress(0);
+    setTweenTarget(null);
+    if (!isPlaying && progressRef.current >= 0.995) {
+      updateProgress(0);
       setIsPlaying(true);
     } else {
       setIsPlaying((p) => !p);
@@ -251,8 +250,8 @@ export function TimeMachineStage({
 
   const handleManualProgress = (next: number) => {
     setIsPlaying(false);
-    tweenTargetRef.current = null;
-    setProgress(next);
+    setTweenTarget(null);
+    updateProgress(next);
   };
 
   const originEraId: ScriptEraId = entry.originEra ?? stages[0]?.id ?? 'oracle';
