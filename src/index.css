@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+:root {
+  --paper-bg: #f7f3eb;
+  --paper-card: #fcf9f2;
+  --paper-warm: #efe8da;
+  --ink-primary: #1f1c18;
+  --ink-secondary: #5c554c;
+  --ink-muted: #8a8175;
+  --cinnabar: #b83b2a;
+  --cinnabar-deep: #8e2417;
+  --bronze: #3a6b5c;
+  --ochre: #9a7b4f;
+  --gold: #c59b43;
+}
+
+@layer base {
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background-color: var(--paper-bg);
+    color: var(--ink-primary);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(197, 155, 67, 0.08), transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(58, 107, 92, 0.07), transparent 38%),
+      radial-gradient(circle at 50% 92%, rgba(184, 59, 42, 0.05), transparent 45%);
+    min-height: 100vh;
+  }
+}
+
+.font-serif-sc {
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+}
+
+.font-calligraphy {
+  font-family: "Ma Shan Zheng", "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif SC", serif;
+}
+
+/* 宣纸微颗粒质感 */
+.xuan-paper-surface {
+  background-color: var(--paper-card);
+  background-image:
+    radial-gradient(rgba(31, 28, 24, 0.03) 1px, transparent 0),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(239, 232, 218, 0.25) 100%);
+  background-size: 22px 22px, 100% 100%;
+}
+
+/* 博物馆展柜边框 */
+.museum-card {
+  background-color: rgba(252, 249, 242, 0.92);
+  border: 1px solid rgba(31, 28, 24, 0.11);
+  box-shadow:
+    0 1px 2px rgba(31, 28, 24, 0.04),
+    0 12px 32px -16px rgba(31, 28, 24, 0.1);
+}
+
+/* 朱砂印章 */
+.seal-stamp {
+  border: 1.5px solid var(--cinnabar);
+  color: var(--cinnabar);
+  background: rgba(184, 59, 42, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(184, 59, 42, 0.18);
+}
+
+.seal-stamp-solid {
+  background-color: var(--cinnabar);
+  color: #fcf9f2;
+  box-shadow: 0 2px 8px rgba(184, 59, 42, 0.28);
+}
+
+.writing-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+/* 新中式时空滑块 */
+input[type="range"].era-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #9a7b4f 0%,
+    #3a6b5c 25%,
+    #2c2a29 50%,
+    #475b63 75%,
+    #b83b2a 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].era-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fcf9f2;
+  border: 3px solid #b83b2a;
+  box-shadow: 0 2px 10px rgba(184, 59, 42, 0.35);
+  cursor: grab;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="range"].era-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+  box-shadow: 0 3px 14px rgba(184, 59, 42, 0.45);
+}
+
+input[type="range"].era-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.08);
+}
+
+input[type="range"].era-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fcf9f2;
+  border: 3px solid #b83b2a;
+  box-shadow: 0 2px 10px rgba(184, 59, 42, 0.35);
+  cursor: grab;
+}
+
+/* 优雅细滚动条 */
+.subtle-scroll::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+.subtle-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.subtle-scroll::-webkit-scrollbar-thumb {
+  background: rgba(31, 28, 24, 0.16);
+  border-radius: 999px;
+}
+.subtle-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(184, 59, 42, 0.4);
+}

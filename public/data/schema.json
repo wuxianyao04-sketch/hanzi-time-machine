@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hanzi Time Machine Character Pack Schema",
+  "type": "object",
+  "required": ["packId", "title", "version", "characters"],
+  "properties": {
+    "packId": { "type": "string" },
+    "title": { "type": "string" },
+    "version": { "type": "string" },
+    "characters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "char",
+          "pinyins",
+          "radical",
+          "strokeCount",
+          "structure",
+          "creationMethod",
+          "category",
+          "coreMeaning",
+          "stages",
+          "etymologyStory",
+          "commonWords",
+          "idioms"
+        ],
+        "properties": {
+          "char": { "type": "string", "minLength": 1, "maxLength": 1 },
+          "pinyins": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "radical": { "type": "string" },
+          "strokeCount": { "type": "integer", "minimum": 1 },
+          "structure": { "type": "string" },
+          "creationMethod": { "enum": ["象形", "指事", "会意", "形声"] },
+          "category": { "type": "string" },
+          "coreMeaning": { "type": "string" },
+          "stages": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "dynasty", "yearLabel", "medium", "accentColor", "svgPaths", "evolutionNote"],
+              "properties": {
+                "id": { "enum": ["oracle", "bronze", "seal", "clerical", "regular"] },
+                "name": { "type": "string" },
+                "dynasty": { "type": "string" },
+                "yearLabel": { "type": "string" },
+                "medium": { "type": "string" },
+                "accentColor": { "type": "string" },
+                "svgPaths": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": { "type": "string" }
+                },
+                "evolutionNote": { "type": "string" }
+              }
+            }
+          },
+          "etymologyStory": { "type": "string" },
+          "memoryTip": { "type": "string" },
+          "culturalQuote": {
+            "type": "object",
+            "required": ["text", "source"],
+            "properties": {
+              "text": { "type": "string" },
+              "source": { "type": "string" }
+            }
+          },
+          "commonWords": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["word", "pinyin", "meaning"],
+              "properties": {
+                "word": { "type": "string" },
+                "pinyin": { "type": "string" },
+                "meaning": { "type": "string" },
+                "example": { "type": "string" }
+              }
+            }
+          },
+          "idioms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["word", "pinyin", "meaning"],
+              "properties": {
+                "word": { "type": "string" },
+                "pinyin": { "type": "string" },
+                "meaning": { "type": "string" },
+                "example": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

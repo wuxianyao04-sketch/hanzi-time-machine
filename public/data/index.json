@@ -1,0 +1,34 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-01",
+  "packs": [
+    {
+      "packId": "curated_core",
+      "title": "典藏核心字库（二十字）",
+      "description": "精选象形与会意代表汉字，覆盖自然、生灵、器物、人文四大主题，离线内置五体标准化矢量轮廓。",
+      "path": "/data/packs/curated_core.json",
+      "characters": [
+        { "char": "日", "pinyin": "rì", "creationMethod": "象形", "category": "天文自然" },
+        { "char": "月", "pinyin": "yuè", "creationMethod": "象形", "category": "天文自然" },
+        { "char": "山", "pinyin": "shān", "creationMethod": "象形", "category": "天文自然" },
+        { "char": "水", "pinyin": "shuǐ", "creationMethod": "象形", "category": "天文自然" },
+        { "char": "火", "pinyin": "huǒ", "creationMethod": "象形", "category": "天文自然" },
+        { "char": "木", "pinyin": "mù", "creationMethod": "象形", "category": "天文自然" },
+        { "char": "雨", "pinyin": "yǔ", "creationMethod": "象形", "category": "天文自然" },
+        { "char": "人", "pinyin": "rén", "creationMethod": "象形", "category": "生灵万物" },
+        { "char": "鱼", "pinyin": "yú", "creationMethod": "象形", "category": "生灵万物" },
+        { "char": "马", "pinyin": "mǎ", "creationMethod": "象形", "category": "生灵万物" },
+        { "char": "鸟", "pinyin": "niǎo", "creationMethod": "象形", "category": "生灵万物" },
+        { "char": "象", "pinyin": "xiàng", "creationMethod": "象形", "category": "生灵万物" },
+        { "char": "车", "pinyin": "chē", "creationMethod": "象形", "category": "器物建筑" },
+        { "char": "门", "pinyin": "mén", "creationMethod": "象形", "category": "器物建筑" },
+        { "char": "明", "pinyin": "míng", "creationMethod": "会意", "category": "人文会意" },
+        { "char": "休", "pinyin": "xiū", "creationMethod": "会意", "category": "人文会意" },
+        { "char": "采", "pinyin": "cǎi", "creationMethod": "会意", "category": "人文会意" },
+        { "char": "好", "pinyin": "hǎo", "creationMethod": "会意", "category": "人文会意" },
+        { "char": "安", "pinyin": "ān", "creationMethod": "会意", "category": "人文会意" },
+        { "char": "家", "pinyin": "jiā", "creationMethod": "会意", "category": "人文会意" }
+      ]
+    }
+  ]
+}
