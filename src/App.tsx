@@ -1,18 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
-import type {
-  AiConfig,
-  AtlasLibrarySummary,
-  CharacterEntry,
-  CharacterIndexItem,
-} from './types/hanzi';
-import {
-  getAllAvailableIndexItems,
-  loadAtlasIndex,
-  resolveCharacter,
-  saveStudioCharacter,
-} from './services/hanziService';
+import type { AiConfig, AtlasLibrarySummary, CharacterEntry } from './types/hanzi';
+import { loadAtlasIndex, resolveCharacter, saveStudioCharacter } from './services/hanziService';
 import { fetchAiCharacterEnrichment, loadAiConfig, saveAiConfig } from './services/aiService';
 import { HeaderSearch } from './components/HeaderSearch';
 import { TimeMachineStage } from './components/TimeMachineStage';
@@ -34,7 +24,6 @@ const SCROLL_TABS: { id: ScrollTab; label: string }[] = [
 ];
 
 export default function App() {
-  const [availableChars, setAvailableChars] = useState<CharacterIndexItem[]>([]);
   const [atlasSummary, setAtlasSummary] = useState<AtlasLibrarySummary | null>(null);
   const [currentEntry, setCurrentEntry] = useState<CharacterEntry | null>(null);
   const [activeTab, setActiveTab] = useState<ScrollTab>('stroke');
@@ -55,8 +44,7 @@ export default function App() {
   }, []);
 
   const refreshIndex = useCallback(async () => {
-    const [list, atlas] = await Promise.all([getAllAvailableIndexItems(), loadAtlasIndex()]);
-    setAvailableChars(list);
+    const atlas = await loadAtlasIndex();
     if (atlas.totalCount > 0) {
       setAtlasSummary(atlas);
     }
@@ -133,8 +121,6 @@ export default function App() {
   return (
     <div className="min-h-screen pb-10">
       <HeaderSearch
-        currentChar={currentEntry?.char ?? '日'}
-        availableChars={availableChars}
         totalAtlasCount={atlasSummary?.totalCount ?? 3500}
         aiEnabled={aiConfig.enabled && Boolean(aiConfig.apiKey.trim())}
         onSelectChar={(ch) => void handleSelectChar(ch)}

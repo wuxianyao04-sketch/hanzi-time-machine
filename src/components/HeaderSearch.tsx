@@ -8,11 +8,8 @@ import {
   Search,
   Sparkles,
 } from 'lucide-react';
-import type { CharacterIndexItem } from '../types/hanzi';
 
 interface HeaderSearchProps {
-  currentChar: string;
-  availableChars: CharacterIndexItem[];
   totalAtlasCount: number;
   aiEnabled: boolean;
   onSelectChar: (char: string) => void;
@@ -23,8 +20,6 @@ interface HeaderSearchProps {
 }
 
 export function HeaderSearch({
-  currentChar,
-  availableChars,
   totalAtlasCount,
   aiEnabled,
   onSelectChar,
@@ -206,32 +201,7 @@ export function HeaderSearch({
           </div>
         </div>
 
-        {errorHint && <p className="pb-1.5 text-center text-xs text-[#B83B2A]">{errorHint}</p>}
-
-        {/* 第二行：精绘五体单字对称快切带 */}
-        <div className="no-scrollbar flex items-center gap-1 overflow-x-auto border-t border-[#1F1C18]/6 py-1.5 lg:justify-center">
-          {availableChars.map((item) => {
-            const isSelected = item.char === currentChar;
-            return (
-              <button
-                key={item.char}
-                type="button"
-                onClick={() => onSelectChar(item.char)}
-                className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-serif-sc text-[15px] transition ${
-                  isSelected
-                    ? 'bg-[#B83B2A] font-bold text-[#FCF9F2] shadow-xs'
-                    : 'text-[#4A443C] hover:bg-[#1F1C18]/6 hover:text-[#1F1C18]'
-                }`}
-                title={`${item.char}（${item.pinyin}）· 精绘五体形变`}
-              >
-                {item.char}
-                {item.source === 'studio' && !isSelected && (
-                  <span className="absolute right-1 bottom-1 h-1 w-1 rounded-full bg-[#3A6B5C]" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+        {errorHint && <p className="pb-2 text-center text-xs text-[#B83B2A]">{errorHint}</p>}
       </div>
     </header>
   );
