@@ -60,9 +60,9 @@ export function HeaderSearch({
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#1F1C18]/8 bg-[#F7F3EB]/90 backdrop-blur-md">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* 第一行：品牌 + 极简搜索 + 3500字库 + 藏书票 + 更多 */}
-        <div className="flex items-center justify-between gap-2.5 py-2.5">
+      <div className="mx-auto max-w-6xl px-3.5 sm:px-6">
+        {/* 桌面端极简单行；手机端自动换行为“品牌+工具”与“宽大搜索栏”，避免拥挤与自动缩放 */}
+        <div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 py-2.5 sm:flex-nowrap">
           <button
             type="button"
             onClick={() => onSelectChar('日')}
@@ -73,14 +73,17 @@ export function HeaderSearch({
                 汉<br />时
               </span>
             </div>
-            <h1 className="font-serif-sc text-base font-bold tracking-wider text-[#1F1C18] sm:text-xl">
+            <h1 className="font-serif-sc text-lg font-bold tracking-wider text-[#1F1C18] sm:text-xl">
               汉字时光机
             </h1>
           </button>
 
-          {/* 居中单胶囊搜索框 */}
-          <form onSubmit={handleSubmit} className="relative flex-1 max-w-sm">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#8A8175]" />
+          {/* 搜索胶囊（移动端 text-base 16px 防止 iOS 点击输入框自动缩放页面） */}
+          <form
+            onSubmit={handleSubmit}
+            className="relative order-3 w-full sm:order-2 sm:flex-1 sm:max-w-sm"
+          >
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8A8175] sm:left-3 sm:h-3.5 sm:w-3.5" />
             <input
               type="text"
               value={query}
@@ -88,21 +91,21 @@ export function HeaderSearch({
                 setQuery(e.target.value);
                 if (errorHint) setErrorHint(null);
               }}
-              placeholder="搜 3500 常用字…"
+              placeholder="搜 3500 常用字，如：马、象、德、铁…"
               aria-label="搜索汉字"
-              className="w-full rounded-full border border-[#1F1C18]/12 bg-[#FCF9F2] py-1.5 pr-8 pl-8 text-sm text-[#1F1C18] placeholder-[#8A8175] transition focus:border-[#B83B2A]/60 focus:ring-2 focus:ring-[#B83B2A]/10 focus:outline-none"
+              className="w-full rounded-full border border-[#1F1C18]/12 bg-[#FCF9F2] py-1.5 pr-9 pl-9.5 text-base text-[#1F1C18] placeholder-[#8A8175] transition focus:border-[#B83B2A]/60 focus:ring-2 focus:ring-[#B83B2A]/10 focus:outline-none sm:pl-8.5 sm:text-sm"
             />
             <button
               type="submit"
               aria-label="启程探索"
-              className="absolute top-1/2 right-1 flex h-6.5 w-6.5 -translate-y-1/2 items-center justify-center rounded-full text-[#5C554C] transition hover:bg-[#B83B2A] hover:text-[#FCF9F2]"
+              className="absolute top-1/2 right-1 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#5C554C] transition hover:bg-[#B83B2A] hover:text-[#FCF9F2]"
             >
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </form>
 
           {/* 右侧极简入口 */}
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="order-2 flex shrink-0 items-center gap-1.5 sm:order-3">
             <button
               type="button"
               onClick={onOpenAtlasModal}

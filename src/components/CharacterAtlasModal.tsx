@@ -94,7 +94,7 @@ export function CharacterAtlasModal({
                   setPage(1);
                 }}
                 placeholder="搜汉字 / 拼音 / 部首…"
-                className="w-44 rounded-full border border-[#1F1C18]/15 bg-[#FCF9F2] py-1.5 pr-3 pl-8 text-xs text-[#1F1C18] focus:border-[#B83B2A] focus:outline-none sm:w-56"
+                className="w-44 rounded-full border border-[#1F1C18]/15 bg-[#FCF9F2] py-1.5 pr-3 pl-8 text-base text-[#1F1C18] focus:border-[#B83B2A] focus:outline-none sm:w-56 sm:text-xs"
               />
             </div>
             <button

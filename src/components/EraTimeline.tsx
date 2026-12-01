@@ -45,16 +45,16 @@ export function EraTimeline({
 
   return (
     <div className="space-y-3.5">
-      {/* 仅当存在 2 个及以上朝代时显示演变控制条（支持点击翻朝代 + 播放 + 滑块） */}
+      {/* 仅当存在 2 个及以上朝代时显示演变控制条（移动端隐藏重复的左右箭头给滑块留足空间，画布两侧已有左右箭头） */}
       {hasMultipleEras && (
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
             onClick={onPrevEra}
             disabled={activeIndex <= 0}
             aria-label="上一个朝代"
             title="切换至上一朝代 (←)"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#1F1C18]/12 bg-[#FCF9F2] text-[#5C554C] transition hover:border-[#B83B2A]/45 hover:text-[#B83B2A] disabled:opacity-30"
+            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#1F1C18]/12 bg-[#FCF9F2] text-[#5C554C] transition hover:border-[#B83B2A]/45 hover:text-[#B83B2A] disabled:opacity-30 sm:flex"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -73,7 +73,7 @@ export function EraTimeline({
             )}
           </button>
 
-          <div className="flex-1 px-1">
+          <div className="min-w-0 flex-1 px-1">
             <input
               type="range"
               min={0}
@@ -100,7 +100,7 @@ export function EraTimeline({
             disabled={activeIndex >= stages.length - 1}
             aria-label="下一个朝代"
             title="切换至下一朝代 (→)"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#1F1C18]/12 bg-[#FCF9F2] text-[#5C554C] transition hover:border-[#B83B2A]/45 hover:text-[#B83B2A] disabled:opacity-30"
+            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#1F1C18]/12 bg-[#FCF9F2] text-[#5C554C] transition hover:border-[#B83B2A]/45 hover:text-[#B83B2A] disabled:opacity-30 sm:flex"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

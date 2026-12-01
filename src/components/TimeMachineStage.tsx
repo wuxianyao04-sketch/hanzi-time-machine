@@ -266,14 +266,17 @@ export function TimeMachineStage({
     : NON_VECTOR_ERA_STYLE.regular;
 
   return (
-    <section className="museum-card xuan-paper-surface flex h-full flex-col rounded-2xl p-5 sm:p-6">
-      {/* 极简一行本义引言 + 动态起源朝代标识 */}
-      <div className="mb-4 flex items-baseline justify-between gap-2">
-        <div className="flex min-w-0 items-baseline gap-2">
+    <section className="museum-card xuan-paper-surface flex h-full min-w-0 flex-col rounded-2xl p-4 sm:p-6">
+      {/* 极简本义引言 + 动态起源朝代标识（移动端优雅换行，不向右溢出） */}
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 sm:mb-4 sm:flex-nowrap sm:items-baseline">
+        <div className="flex min-w-0 flex-1 items-baseline gap-2">
           <span className="seal-stamp shrink-0 rounded px-1.5 py-0.5 font-serif-sc text-[11px] font-bold">
             {entry.creationMethod}
           </span>
-          <p className="font-serif-sc truncate text-sm text-[#3E3932] sm:text-[15px]" title={entry.coreMeaning}>
+          <p
+            className="font-serif-sc line-clamp-2 text-sm leading-snug text-[#3E3932] sm:truncate sm:text-[15px]"
+            title={entry.coreMeaning}
+          >
             {entry.coreMeaning}
           </p>
         </div>
@@ -287,7 +290,7 @@ export function TimeMachineStage({
       </div>
 
       {/* 纯净展陈画框（内嵌左右快速切朝代箭头） */}
-      <div className="group relative mb-5 flex min-h-[260px] flex-1 flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#1F1C18]/8 bg-[#FAF6EE]/80 sm:min-h-[296px]">
+      <div className="group relative mb-4 flex min-h-[240px] flex-1 flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#1F1C18]/8 bg-[#FAF6EE]/80 sm:mb-5 sm:min-h-[296px]">
         {frame.activeStage && (
           <EraBackdropPattern eraId={frame.activeStage.id} color={frame.blendedColor} />
         )}

@@ -142,7 +142,7 @@ export default function App() {
       )}
 
       {/* 左右 50%/50% 等宽等高对称对开册页 */}
-      <main className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-6">
+      <main className="mx-auto max-w-6xl px-3.5 pt-4 sm:px-6 sm:pt-6">
         {!currentEntry ? (
           <div className="flex min-h-[420px] items-center justify-center font-serif-sc text-sm text-[#8A8175]">
             正在展开三千年字源画卷…
@@ -153,10 +153,10 @@ export default function App() {
             initial={{ opacity: 0.72, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22 }}
-            className="grid items-stretch gap-6 lg:grid-cols-2"
+            className="grid items-stretch gap-5 sm:gap-6 lg:grid-cols-2"
           >
             {/* 左页：动态朝代起点演变舞台 */}
-            <div className="flex flex-col">
+            <div className="flex min-w-0 flex-col">
               <TimeMachineStage
                 entry={currentEntry}
                 aiEnabled={aiConfig.enabled && Boolean(aiConfig.apiKey.trim())}
@@ -167,7 +167,7 @@ export default function App() {
             </div>
 
             {/* 右页：等宽等高一体式典藏知识卷轴 */}
-            <aside className="museum-card flex h-full flex-col overflow-hidden rounded-2xl">
+            <aside className="museum-card flex h-full min-w-0 flex-col overflow-hidden rounded-2xl">
               <PronunciationCard entry={currentEntry} />
 
               <div className="grid shrink-0 grid-cols-3 border-y border-[#1F1C18]/8 px-5">
