@@ -1,10 +1,14 @@
 import { pinyin } from 'pinyin-pro';
 import {
   DEFAULT_ERAS_META,
+  type AtlasEntry,
+  type AtlasLibrarySummary,
   type CharacterEntry,
   type CharacterIndexItem,
   type CharacterPack,
+  type CreationMethod,
   type LibraryIndex,
+  type ScriptEraId,
 } from '../types/hanzi';
 import { getCachedAiCharacter } from './aiService';
 
@@ -13,6 +17,9 @@ const CJK_REGEX = /[\u4e00-\u9fff]/;
 
 let curatedMapCache: Map<string, CharacterEntry> | null = null;
 let indexCache: CharacterIndexItem[] | null = null;
+let atlasSummaryCache: AtlasLibrarySummary | null = null;
+let atlasCharLookup: Map<string, AtlasEntry> | null = null;
+const shardCache = new Map<number, Record<string, Omit<CharacterEntry, 'source'>>>();
 
 export function extractFirstChineseChar(input: string): string | null {
   const match = input.match(CJK_REGEX);
@@ -64,13 +71,14 @@ export async function loadCuratedLibrary(): Promise<{
       const idxData = (await idxRes.json()) as LibraryIndex;
       for (const packMeta of idxData.packs) {
         for (const item of packMeta.characters) {
-          indexItems.push({ ...item, source: 'curated' });
+          indexItems.push({ ...item, originEra: item.originEra ?? 'oracle', source: 'curated' });
         }
         const packRes = await fetch(resolvePublicUrl(packMeta.path));
         if (packRes.ok) {
           const pack = (await packRes.json()) as CharacterPack;
           for (const ch of pack.characters) {
-            map.set(ch.char, { ...ch, source: 'curated' });
+            const originEra = ch.originEra ?? ch.stages?.[0]?.id ?? 'oracle';
+            map.set(ch.char, { ...ch, originEra, source: 'curated' });
           }
         }
       }
@@ -84,6 +92,83 @@ export async function loadCuratedLibrary(): Promise<{
   return { entries: map, index: indexItems };
 }
 
+/**
+ * 加载 3,500《通用规范汉字表》一级常用字轻量总索引（约 157 KB，gzip 后 ~40 KB）。
+ */
+export async function loadAtlasIndex(): Promise<AtlasLibrarySummary> {
+  if (atlasSummaryCache) {
+    return atlasSummaryCache;
+  }
+
+  const empty: AtlasLibrarySummary = {
+    totalCount: 0,
+    eraCounts: { oracle: 0, bronze: 0, seal: 0, clerical: 0, regular: 0 },
+    items: [],
+  };
+
+  try {
+    const res = await fetch(resolvePublicUrl('data/index_3500.json'));
+    if (!res.ok) return empty;
+    const raw = (await res.json()) as {
+      totalCount: number;
+      eraCounts: Record<ScriptEraId, number>;
+      items: Array<[string, string, ScriptEraId, CreationMethod, number, string, number, number]>;
+    };
+
+    const items: AtlasEntry[] = raw.items.map(
+      ([char, py, originEra, creationMethod, strokes, radical, shardId, hasVec]) => ({
+        char,
+        pinyin: py,
+        originEra,
+        creationMethod,
+        strokes,
+        radical,
+        shardId,
+        hasVector: hasVec === 1,
+      })
+    );
+
+    const lookup = new Map<string, AtlasEntry>();
+    for (const item of items) {
+      lookup.set(item.char, item);
+    }
+
+    atlasCharLookup = lookup;
+    atlasSummaryCache = {
+      totalCount: raw.totalCount,
+      eraCounts: {
+        oracle: raw.eraCounts.oracle ?? 0,
+        bronze: raw.eraCounts.bronze ?? 0,
+        seal: raw.eraCounts.seal ?? 0,
+        clerical: raw.eraCounts.clerical ?? 0,
+        regular: raw.eraCounts.regular ?? 0,
+      },
+      items,
+    };
+    return atlasSummaryCache;
+  } catch {
+    return empty;
+  }
+}
+
+async function loadShard(
+  shardId: number
+): Promise<Record<string, Omit<CharacterEntry, 'source'>> | null> {
+  if (shardCache.has(shardId)) {
+    return shardCache.get(shardId) ?? null;
+  }
+  const padded = String(shardId).padStart(2, '0');
+  try {
+    const res = await fetch(resolvePublicUrl(`data/shards/shard_${padded}.json`));
+    if (!res.ok) return null;
+    const data = (await res.json()) as Record<string, Omit<CharacterEntry, 'source'>>;
+    shardCache.set(shardId, data);
+    return data;
+  } catch {
+    return null;
+  }
+}
+
 export async function getAllAvailableIndexItems(): Promise<CharacterIndexItem[]> {
   const { index } = await loadCuratedLibrary();
   const studioChars = loadStudioCharacters();
@@ -92,6 +177,7 @@ export async function getAllAvailableIndexItems(): Promise<CharacterIndexItem[]>
     pinyin: c.pinyins[0] || '',
     creationMethod: c.creationMethod,
     category: c.category || '字库工坊',
+    originEra: c.originEra ?? c.stages?.[0]?.id ?? 'oracle',
     source: 'studio',
   }));
 
@@ -100,48 +186,44 @@ export async function getAllAvailableIndexItems(): Promise<CharacterIndexItem[]>
 }
 
 /**
- * L2 本地全字库兜底构建：对任意 9,500+ 常用汉字即时解析拼音、多音字与基础演变轴。
+ * L2 本地全字库兜底构建（针对 3,500 一级常用字之外的生僻字）。
  */
 export function buildLocalFallbackCharacter(char: string): CharacterEntry {
   const rawMultiple = pinyin(char, { multiple: true, type: 'array' });
   const uniquePinyins = Array.from(new Set(rawMultiple.filter(Boolean)));
   const pinyins = uniquePinyins.length > 0 ? uniquePinyins : [pinyin(char) || '—'];
 
-  const stages = DEFAULT_ERAS_META.map((meta) => ({
+  // 未收录的生僻字从楷书（或隶楷两体）动态起步，不虚构甲骨文
+  const stages = DEFAULT_ERAS_META.slice(3).map((meta) => ({
     ...meta,
     svgPaths: [],
     evolutionNote:
       meta.id === 'regular'
-        ? `「${char}」字已接入全字库标准楷书笔顺引擎，可在右侧「笔顺与手写描红」面板逐笔演练并评分。`
-        : `「${char}」字暂未收录五体精绘 SVG 矢量轮廓，当前展示${meta.dynasty}${meta.name}时空风貌；您可在右上角「AI 引擎」一键实时补全深度字源典故，或在「字库工坊」中扩展五体 SVG！`,
+        ? `「${char}」字已接入全字库标准楷书笔顺引擎，可在右侧「笔顺描红」面板演练书写。`
+        : `「${char}」字超出 3,500 一级常用字范围，当前展示两汉隶变至楷书的字形演进，可启用 AI 引擎实时考据字源。`,
   }));
 
   return {
     char,
     pinyins,
-    radical: '全字库',
+    radical: '扩展汉字',
     strokeCount: 0,
     structure: '通用规范汉字',
     creationMethod: '形声',
-    category: '全字库实时检索',
-    coreMeaning: `已通过 L2 本地全字库即时解析「${char}」的读音与标准笔顺；启用 L3 AI 引擎可解锁深度字源典故。`,
+    category: '扩展汉字实时检索',
+    originEra: 'clerical',
+    coreMeaning: `已即时解析「${char}」的读音与标准笔顺；启用 AI 引擎可解锁深度字源典故。`,
     stages,
-    etymologyStory: `「${char}」字属于系统 L2 泛化全字库实时响应汉字（支持 9,500+ 汉字标准笔顺演示、手写描红纠错与普通话语音朗读）。如需查看该字的深度甲骨/金文字源演变考据、历史典故与古诗词名句，可点击右上角「AI 引擎」接入大模型一键生成，或进入「字库工坊」录入五体 SVG 矢量路径并永久沉淀至本地字库。`,
-    memoryTip: '先看右侧笔顺演示，再切换「手写描红」亲手写一遍记忆更牢！',
+    etymologyStory: `「${char}」字属于 3,500 一级常用字之外的扩展汉字（已支持 9,500+ 字标准笔顺演示、手写描红纠错与语音朗读）。如需查看深度字源考据，可在右上角「⋯ → AI 字源引擎」中一键解析，或在「字库工坊」中录入五体 SVG 矢量路径。`,
+    memoryTip: '先看右侧笔顺演示，再点击「手写描红」亲手写一遍记忆更牢。',
     commonWords: [
       {
         word: `${char}字`,
         pinyin: `${pinyins[0]} zì`,
-        meaning: `汉字「${char}」本身，可点击右侧 AI 扩展获取更多高频组词。`,
+        meaning: `汉字「${char}」，可开启 AI 引擎自动补充更多高频组词。`,
       },
     ],
-    idioms: [
-      {
-        word: '温故知新',
-        pinyin: 'wēn gù zhī xīn',
-        meaning: '启用 L3 AI 引擎后，将自动匹配包含该字的经典成语与历史典故。',
-      },
-    ],
+    idioms: [],
     source: 'local',
   };
 }
@@ -150,11 +232,11 @@ export async function resolveCharacter(rawInput: string): Promise<CharacterEntry
   const char = extractFirstChineseChar(rawInput);
   if (!char) return null;
 
-  // 1. 优先命中「字库工坊」自定义新增/精修汉字（便于答辩现场展示即时扩库）
+  // 1. 优先命中「字库工坊」自定义新增/精修汉字
   const studioEntry = loadStudioCharacters().find((c) => c.char === char);
   if (studioEntry) return studioEntry;
 
-  // 2. 命中 L1 精选典藏字库
+  // 2. 命中 L1 精绘五体典藏字库（20 字）
   const { entries } = await loadCuratedLibrary();
   const curated = entries.get(char);
   if (curated) return curated;
@@ -163,6 +245,21 @@ export async function resolveCharacter(rawInput: string): Promise<CharacterEntry
   const aiCached = getCachedAiCharacter(char);
   if (aiCached) return aiCached;
 
-  // 4. L2 全字库实时兜底
+  // 4. 命中 3,500 一级常用字动态朝代分片库（按需加载 1 个分片）
+  await loadAtlasIndex();
+  const atlasMeta = atlasCharLookup?.get(char);
+  if (atlasMeta) {
+    const shard = await loadShard(atlasMeta.shardId);
+    const hit = shard?.[char];
+    if (hit) {
+      return {
+        ...hit,
+        originEra: hit.originEra ?? atlasMeta.originEra,
+        source: atlasMeta.hasVector ? 'curated' : 'atlas',
+      };
+    }
+  }
+
+  // 5. L2 扩展全字库兜底（覆盖剩余 6,000+ 生僻字）
   return buildLocalFallbackCharacter(char);
 }

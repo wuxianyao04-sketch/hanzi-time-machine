@@ -53,41 +53,47 @@ export function WordsAndIdiomsCard({ entry }: WordsAndIdiomsCardProps) {
       </div>
 
       {/* 通透无重边框列表，点击整条即可发音 */}
-      <div className="divide-y divide-[#1F1C18]/7">
-        {list.map((item) => {
-          const isSpeaking = speakingWord === item.word;
-          return (
-            <button
-              key={item.word}
-              type="button"
-              onClick={() => handleSpeak(item.word)}
-              className="group block w-full py-3 text-left transition first:pt-1 last:pb-0 hover:bg-[#EFE8DA]/35 rounded-lg px-2 -mx-2"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-baseline gap-2">
-                  <span className="font-serif-sc text-[15px] font-bold text-[#1F1C18] group-hover:text-[#B83B2A]">
-                    {item.word}
-                  </span>
-                  <span className="text-xs text-[#8A8175]">{item.pinyin}</span>
+      {list.length === 0 ? (
+        <p className="py-8 text-center text-xs text-[#8A8175]">
+          该字暂未收录高频四字成语，可切换「常见词语」或启用 AI 引擎实时扩展。
+        </p>
+      ) : (
+        <div className="divide-y divide-[#1F1C18]/7">
+          {list.map((item) => {
+            const isSpeaking = speakingWord === item.word;
+            return (
+              <button
+                key={item.word}
+                type="button"
+                onClick={() => handleSpeak(item.word)}
+                className="group block w-full rounded-lg px-2 py-3 -mx-2 text-left transition first:pt-1 last:pb-0 hover:bg-[#EFE8DA]/35"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-serif-sc text-[15px] font-bold text-[#1F1C18] group-hover:text-[#B83B2A]">
+                      {item.word}
+                    </span>
+                    {item.pinyin && <span className="text-xs text-[#8A8175]">{item.pinyin}</span>}
+                  </div>
+                  {speechOk && (
+                    <Volume2
+                      className={`h-3.5 w-3.5 shrink-0 transition ${
+                        isSpeaking
+                          ? 'text-[#B83B2A]'
+                          : 'text-[#8A8175]/50 group-hover:text-[#B83B2A]'
+                      }`}
+                    />
+                  )}
                 </div>
-                {speechOk && (
-                  <Volume2
-                    className={`h-3.5 w-3.5 shrink-0 transition ${
-                      isSpeaking
-                        ? 'text-[#B83B2A]'
-                        : 'text-[#8A8175]/50 group-hover:text-[#B83B2A]'
-                    }`}
-                  />
+                <p className="mt-1 text-xs leading-relaxed text-[#5C554C]">{item.meaning}</p>
+                {item.example && (
+                  <p className="mt-1 text-[11px] text-[#8A8175]">例：{item.example}</p>
                 )}
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#5C554C]">{item.meaning}</p>
-              {item.example && (
-                <p className="mt-1 text-[11px] text-[#8A8175]">例：{item.example}</p>
-              )}
-            </button>
-          );
-        })}
-      </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

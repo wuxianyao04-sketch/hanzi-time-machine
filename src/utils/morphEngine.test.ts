@@ -58,6 +58,35 @@ describe('morphEngine', () => {
     }
   });
 
+  it('supports dynamic dynasty starting points (e.g. starting from Qin Seal Script)', () => {
+    const sealStartStages: ScriptStage[] = [
+      {
+        id: 'seal',
+        name: '小篆',
+        dynasty: '秦代统一',
+        yearLabel: '前221年',
+        medium: '秦刻石简',
+        accentColor: '#2C2A29',
+        svgPaths: ['M 60 40 L 140 40 L 140 160 L 60 160 Z'],
+        evolutionNote: '秦小篆',
+      },
+      {
+        id: 'regular',
+        name: '楷书',
+        dynasty: '魏晋至今',
+        yearLabel: '公元220年+',
+        medium: '宣纸雕版',
+        accentColor: '#1F1C18',
+        svgPaths: ['M 50 30 L 150 30 L 150 170 L 50 170 Z'],
+        evolutionNote: '现代楷书',
+      },
+    ];
+    const timeline = compileMorphTimeline(sealStartStages);
+    expect(timeline.sample(0).timelineYear).toBe('前221年');
+    expect(timeline.sample(0).activeStage.id).toBe('seal');
+    expect(timeline.sample(1).activeStage.id).toBe('regular');
+  });
+
   it('clamps out-of-range progress safely', () => {
     const timeline = compileMorphTimeline(MOCK_STAGES);
     expect(timeline.sample(-0.5).activeStage.id).toBe('oracle');

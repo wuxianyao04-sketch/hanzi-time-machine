@@ -7,13 +7,14 @@ describe('hanziService', () => {
     expect(extractFirstChineseChar('abc 123 !@#')).toBeNull();
   });
 
-  it('builds L2 fallback entry with accurate pinyin and 5 era stages', () => {
+  it('builds L2 fallback entry with accurate pinyin and dynamic clerical-to-regular stages', () => {
     const entry = buildLocalFallbackCharacter('梦');
     expect(entry.char).toBe('梦');
     expect(entry.source).toBe('local');
     expect(entry.pinyins.length).toBeGreaterThan(0);
     expect(entry.pinyins[0]).toBe('mèng');
-    expect(entry.stages?.length).toBe(5);
+    expect(entry.originEra).toBe('clerical');
+    expect(entry.stages?.map((s) => s.id)).toEqual(['clerical', 'regular']);
   });
 
   it('detects polyphones on L2 fallback characters', () => {

@@ -120,7 +120,16 @@ input[type="range"].era-slider::-moz-range-thumb {
   cursor: grab;
 }
 
-/* 隐藏/极淡横向滚动条 */
+/* 隐藏原生滚动条（保留手势顺滑滚动） */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 极淡细滚动条 */
 .subtle-scroll::-webkit-scrollbar {
   height: 4px;
   width: 4px;

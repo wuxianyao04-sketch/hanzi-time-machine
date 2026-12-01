@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
-import type { AiConfig, CharacterEntry, CharacterIndexItem } from './types/hanzi';
+import type {
+  AiConfig,
+  AtlasLibrarySummary,
+  CharacterEntry,
+  CharacterIndexItem,
+} from './types/hanzi';
 import {
   getAllAvailableIndexItems,
+  loadAtlasIndex,
   resolveCharacter,
   saveStudioCharacter,
 } from './services/hanziService';
@@ -17,6 +23,7 @@ import { WordsAndIdiomsCard } from './components/WordsAndIdiomsCard';
 import { AiSettingsModal } from './components/AiSettingsModal';
 import { CharacterStudioModal } from './components/CharacterStudioModal';
 import { BookmarkExportModal } from './components/BookmarkExportModal';
+import { CharacterAtlasModal } from './components/CharacterAtlasModal';
 
 type ScrollTab = 'stroke' | 'story' | 'words';
 
@@ -28,10 +35,12 @@ const SCROLL_TABS: { id: ScrollTab; label: string }[] = [
 
 export default function App() {
   const [availableChars, setAvailableChars] = useState<CharacterIndexItem[]>([]);
+  const [atlasSummary, setAtlasSummary] = useState<AtlasLibrarySummary | null>(null);
   const [currentEntry, setCurrentEntry] = useState<CharacterEntry | null>(null);
   const [activeTab, setActiveTab] = useState<ScrollTab>('stroke');
   const [aiConfig, setAiConfig] = useState<AiConfig>(() => loadAiConfig());
 
+  const [isAtlasModalOpen, setIsAtlasModalOpen] = useState(false);
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [isStudioModalOpen, setIsStudioModalOpen] = useState(false);
   const [isBookmarkModalOpen, setIsBookmarkModalOpen] = useState(false);
@@ -46,8 +55,11 @@ export default function App() {
   }, []);
 
   const refreshIndex = useCallback(async () => {
-    const list = await getAllAvailableIndexItems();
+    const [list, atlas] = await Promise.all([getAllAvailableIndexItems(), loadAtlasIndex()]);
     setAvailableChars(list);
+    if (atlas.totalCount > 0) {
+      setAtlasSummary(atlas);
+    }
   }, []);
 
   const handleSelectChar = useCallback(
@@ -123,8 +135,10 @@ export default function App() {
       <HeaderSearch
         currentChar={currentEntry?.char ?? '日'}
         availableChars={availableChars}
+        totalAtlasCount={atlasSummary?.totalCount ?? 3500}
         aiEnabled={aiConfig.enabled && Boolean(aiConfig.apiKey.trim())}
         onSelectChar={(ch) => void handleSelectChar(ch)}
+        onOpenAtlasModal={() => setIsAtlasModalOpen(true)}
         onOpenAiModal={() => setIsAiModalOpen(true)}
         onOpenStudioModal={() => setIsStudioModalOpen(true)}
         onOpenBookmarkModal={() => setIsBookmarkModalOpen(true)}
@@ -141,7 +155,7 @@ export default function App() {
         </div>
       )}
 
-      {/* 极简一屏双栏展陈：左五体演变舞台 + 右一体式知识卷轴 */}
+      {/* 左右 50%/50% 等宽等高对称对开册页 */}
       <main className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-6">
         {!currentEntry ? (
           <div className="flex min-h-[420px] items-center justify-center font-serif-sc text-sm text-[#8A8175]">
@@ -155,7 +169,7 @@ export default function App() {
             transition={{ duration: 0.22 }}
             className="grid items-stretch gap-6 lg:grid-cols-2"
           >
-            {/* 左页：五体形变时间轴舞台 */}
+            {/* 左页：动态朝代起点演变舞台 */}
             <div className="flex flex-col">
               <TimeMachineStage
                 entry={currentEntry}
@@ -170,7 +184,6 @@ export default function App() {
             <aside className="museum-card flex h-full flex-col overflow-hidden rounded-2xl">
               <PronunciationCard entry={currentEntry} />
 
-              {/* 雅致三标签分页栏 */}
               <div className="grid shrink-0 grid-cols-3 border-y border-[#1F1C18]/8 px-5">
                 {SCROLL_TABS.map((t) => {
                   const active = activeTab === t.id;
@@ -194,7 +207,6 @@ export default function App() {
                 })}
               </div>
 
-              {/* 当前分页内容区（与左页等高撑满，切换分页不抖动） */}
               <div className="subtle-scroll flex-1 overflow-y-auto p-5 sm:p-6">
                 {activeTab === 'stroke' && <StrokePracticeCard char={currentEntry.char} />}
                 {activeTab === 'story' && <EtymologyStoryCard entry={currentEntry} />}
@@ -204,11 +216,18 @@ export default function App() {
           </motion.div>
         )}
 
-        {/* 极淡文化落款 */}
         <footer className="mt-8 text-center font-serif-sc text-xs tracking-widest text-[#8A8175]/75">
-          汉字时光机 · 跨越三千年的字源之旅
+          汉字时光机 · 收录《通用规范汉字表》一级 {atlasSummary?.totalCount ?? 3500} 字
         </footer>
       </main>
+
+      <CharacterAtlasModal
+        isOpen={isAtlasModalOpen}
+        atlas={atlasSummary}
+        currentChar={currentEntry?.char ?? '日'}
+        onClose={() => setIsAtlasModalOpen(false)}
+        onSelectChar={(ch) => void handleSelectChar(ch)}
+      />
 
       <AiSettingsModal
         isOpen={isAiModalOpen}

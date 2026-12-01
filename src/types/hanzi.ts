@@ -33,14 +33,15 @@ export interface CharacterEntry {
   structure: string;
   creationMethod: CreationMethod;
   category: string;
+  originEra?: ScriptEraId;
   coreMeaning: string;
   stages?: ScriptStage[];
   etymologyStory: string;
-  memoryTip?: string;
+  memoryTip?: string | null;
   culturalQuote?: CulturalQuote;
   commonWords: WordItem[];
   idioms: WordItem[];
-  source: 'curated' | 'studio' | 'local' | 'ai';
+  source: 'curated' | 'studio' | 'atlas' | 'local' | 'ai';
 }
 
 export interface CharacterIndexItem {
@@ -48,7 +49,25 @@ export interface CharacterIndexItem {
   pinyin: string;
   creationMethod: CreationMethod;
   category: string;
+  originEra?: ScriptEraId;
   source?: 'curated' | 'studio';
+}
+
+export interface AtlasEntry {
+  char: string;
+  pinyin: string;
+  originEra: ScriptEraId;
+  creationMethod: CreationMethod;
+  strokes: number;
+  radical: string;
+  shardId: number;
+  hasVector: boolean;
+}
+
+export interface AtlasLibrarySummary {
+  totalCount: number;
+  eraCounts: Record<ScriptEraId, number>;
+  items: AtlasEntry[];
 }
 
 export interface PackIndexEntry {
@@ -121,3 +140,11 @@ export const DEFAULT_ERAS_META: Omit<ScriptStage, 'svgPaths' | 'evolutionNote'>[
     accentColor: '#1F1C18',
   },
 ];
+
+export const ERA_LABEL_MAP: Record<ScriptEraId, { name: string; dynasty: string; shortLabel: string }> = {
+  oracle: { name: '甲骨文', dynasty: '商代晚期', shortLabel: '商·甲骨' },
+  bronze: { name: '金文', dynasty: '西周春秋', shortLabel: '周·金文' },
+  seal: { name: '小篆', dynasty: '秦代统一', shortLabel: '秦·小篆' },
+  clerical: { name: '隶书', dynasty: '两汉时期', shortLabel: '汉·隶书' },
+  regular: { name: '楷书', dynasty: '魏晋至今', shortLabel: '魏晋·楷书' },
+};

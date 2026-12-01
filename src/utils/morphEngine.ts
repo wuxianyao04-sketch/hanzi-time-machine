@@ -1,5 +1,5 @@
 import { combine, interpolate, separate, type PathInterpolator } from 'flubber';
-import type { ScriptStage } from '../types/hanzi';
+import type { ScriptEraId, ScriptStage } from '../types/hanzi';
 
 export interface MorphFrame {
   paths: string[];
@@ -19,7 +19,13 @@ export interface CompiledMorphTimeline {
   sample: (progress: number) => MorphFrame;
 }
 
-const ERA_YEARS = [-1300, -1046, -221, -202, 220];
+const ERA_YEAR_MAP: Record<ScriptEraId, number> = {
+  oracle: -1300,
+  bronze: -1046,
+  seal: -221,
+  clerical: -202,
+  regular: 220,
+};
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -123,9 +129,6 @@ function safeSeparate(fromPath: string, toPaths: string[]): PathInterpolator {
   }
 }
 
-/**
- * 为两个朝代之间不同数量的 SVG 路径建立基于质心距离的最优多对多 Flubber 插值器集合。
- */
 function buildSegmentInterpolators(fromPaths: string[], toPaths: string[]): PathInterpolator[] {
   const validFrom = fromPaths.filter((p) => typeof p === 'string' && p.trim().length > 0);
   const validTo = toPaths.filter((p) => typeof p === 'string' && p.trim().length > 0);
@@ -138,12 +141,10 @@ function buildSegmentInterpolators(fromPaths: string[], toPaths: string[]): Path
   const fromCentroids = validFrom.map(estimateCentroid);
   const toCentroids = validTo.map(estimateCentroid);
 
-  // 情况 1：源路径数 >= 目标路径数 —— 每个目标路径至少配对一个最近的源路径，多余源路径合并进最近的目标路径
   if (validFrom.length >= validTo.length) {
     const groups: string[][] = validTo.map(() => []);
     const usedFrom = new Set<number>();
 
-    // 先为每个目标分配一个距离最近的源路径
     for (let ti = 0; ti < validTo.length; ti++) {
       let bestFi = -1;
       let bestD = Infinity;
@@ -161,7 +162,6 @@ function buildSegmentInterpolators(fromPaths: string[], toPaths: string[]): Path
       }
     }
 
-    // 剩余源路径归并到各自最近的目标组
     for (let fi = 0; fi < validFrom.length; fi++) {
       if (usedFrom.has(fi)) continue;
       let bestTi = 0;
@@ -179,7 +179,6 @@ function buildSegmentInterpolators(fromPaths: string[], toPaths: string[]): Path
     return groups.map((srcList, ti) => safeCombine(srcList, validTo[ti]));
   }
 
-  // 情况 2：源路径数 < 目标路径数 —— 每个源路径至少配对一个最近的目标路径，多余目标路径由最近的源路径分裂产生
   const targetGroups: string[][] = validFrom.map(() => []);
   const usedTo = new Set<number>();
 
@@ -269,8 +268,9 @@ export function compileMorphTimeline(stages: ScriptStage[]): CompiledMorphTimeli
         localT
       );
 
-      const y0 = ERA_YEARS[fromIndex] ?? -1300;
-      const y1 = ERA_YEARS[toIndex] ?? 220;
+      // 动态朝代起点：按当前阶段真实 era.id 映射年份，不再硬编码从商代开始
+      const y0 = ERA_YEAR_MAP[stages[fromIndex].id] ?? -221;
+      const y1 = ERA_YEAR_MAP[stages[toIndex].id] ?? 220;
       const currentYear = y0 + (y1 - y0) * localT;
 
       return {
@@ -283,7 +283,12 @@ export function compileMorphTimeline(stages: ScriptStage[]): CompiledMorphTimeli
         fromStage: stages[fromIndex],
         toStage: stages[toIndex],
         blendedColor,
-        timelineYear: progress >= 0.99 ? stages[stages.length - 1].yearLabel : formatYear(currentYear),
+        timelineYear:
+          progress >= 0.99
+            ? stages[stages.length - 1].yearLabel
+            : progress <= 0.01
+              ? stages[0].yearLabel
+              : formatYear(currentYear),
       };
     },
   };

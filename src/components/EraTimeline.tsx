@@ -1,4 +1,4 @@
-import { Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import type { ScriptStage } from '../types/hanzi';
 
 interface EraTimelineProps {
@@ -10,9 +10,19 @@ interface EraTimelineProps {
   speed: number;
   onProgressChange: (nextProgress: number) => void;
   onJumpToEra: (eraIndex: number) => void;
+  onPrevEra: () => void;
+  onNextEra: () => void;
   onTogglePlay: () => void;
   onCycleSpeed: () => void;
 }
+
+const GRID_COLS_MAP: Record<number, string> = {
+  1: 'grid-cols-1 max-w-[140px] mx-auto',
+  2: 'grid-cols-2 max-w-xs mx-auto',
+  3: 'grid-cols-3',
+  4: 'grid-cols-4',
+  5: 'grid-cols-5',
+};
 
 export function EraTimeline({
   stages,
@@ -23,54 +33,82 @@ export function EraTimeline({
   speed,
   onProgressChange,
   onJumpToEra,
+  onPrevEra,
+  onNextEra,
   onTogglePlay,
   onCycleSpeed,
 }: EraTimelineProps) {
   const sliderVal = Math.round(progress * 1000);
   const currentStage = stages[activeIndex] ?? stages[0];
+  const hasMultipleEras = stages.length > 1;
+  const gridCls = GRID_COLS_MAP[stages.length] ?? 'grid-cols-5';
 
   return (
-    <div className="space-y-4">
-      {/* 单行极简时间轴控制条：播放键 + 滑块 + 流速循环按钮 */}
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onTogglePlay}
-          aria-label={isPlaying ? '暂停演变' : '播放演变'}
-          title={isPlaying ? '暂停' : progress >= 0.995 ? '重播演变' : '播放五体演变'}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#B83B2A] text-[#FCF9F2] shadow-xs transition hover:bg-[#8E2417] active:scale-95"
-        >
-          {isPlaying ? (
-            <Pause className="h-4 w-4" />
-          ) : (
-            <Play className="ml-0.5 h-4 w-4 fill-current" />
-          )}
-        </button>
+    <div className="space-y-3.5">
+      {/* 仅当存在 2 个及以上朝代时显示演变控制条（支持点击翻朝代 + 播放 + 滑块） */}
+      {hasMultipleEras && (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onPrevEra}
+            disabled={activeIndex <= 0}
+            aria-label="上一个朝代"
+            title="切换至上一朝代 (←)"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#1F1C18]/12 bg-[#FCF9F2] text-[#5C554C] transition hover:border-[#B83B2A]/45 hover:text-[#B83B2A] disabled:opacity-30"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
 
-        <div className="flex-1 px-0.5">
-          <input
-            type="range"
-            min={0}
-            max={1000}
-            value={sliderVal}
-            onChange={(e) => onProgressChange(Number(e.target.value) / 1000)}
-            aria-label="三千年汉字演变时间轴"
-            className="era-slider"
-          />
+          <button
+            type="button"
+            onClick={onTogglePlay}
+            aria-label={isPlaying ? '暂停演变' : '播放演变'}
+            title={isPlaying ? '暂停' : progress >= 0.995 ? '重播演变' : '自动演示演变'}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#B83B2A] text-[#FCF9F2] shadow-xs transition hover:bg-[#8E2417] active:scale-95"
+          >
+            {isPlaying ? (
+              <Pause className="h-3.5 w-3.5" />
+            ) : (
+              <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+            )}
+          </button>
+
+          <div className="flex-1 px-1">
+            <input
+              type="range"
+              min={0}
+              max={1000}
+              value={sliderVal}
+              onChange={(e) => onProgressChange(Number(e.target.value) / 1000)}
+              aria-label="汉字朝代演变时间轴"
+              className="era-slider"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={onCycleSpeed}
+            title="点击切换播放速度"
+            className="w-10 shrink-0 rounded-full border border-[#1F1C18]/12 bg-[#FCF9F2] py-1 text-center text-[11px] font-medium text-[#5C554C] transition hover:border-[#B83B2A]/40 hover:text-[#B83B2A]"
+          >
+            {speed}x
+          </button>
+
+          <button
+            type="button"
+            onClick={onNextEra}
+            disabled={activeIndex >= stages.length - 1}
+            aria-label="下一个朝代"
+            title="切换至下一朝代 (→)"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#1F1C18]/12 bg-[#FCF9F2] text-[#5C554C] transition hover:border-[#B83B2A]/45 hover:text-[#B83B2A] disabled:opacity-30"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
+      )}
 
-        <button
-          type="button"
-          onClick={onCycleSpeed}
-          title="点击切换播放速度"
-          className="w-11 shrink-0 rounded-full border border-[#1F1C18]/12 bg-[#FCF9F2] py-1 text-center text-xs font-medium text-[#5C554C] transition hover:border-[#B83B2A]/40 hover:text-[#B83B2A]"
-        >
-          {speed}x
-        </button>
-      </div>
-
-      {/* 合二为一的五体缩略 + 朝代节点选择器 */}
-      <div className="grid grid-cols-5 gap-1.5">
+      {/* 动态朝代切换按钮栏（自动适配 1~5 个真实存在的朝代，点击直接切换显示） */}
+      <div className={`grid gap-1.5 ${gridCls}`}>
         {stages.map((stage, idx) => {
           const isActive = idx === activeIndex;
           return (
@@ -78,14 +116,14 @@ export function EraTimeline({
               key={stage.id}
               type="button"
               onClick={() => onJumpToEra(idx)}
-              className={`group flex flex-col items-center rounded-xl py-2 px-1 text-center transition ${
+              className={`group flex flex-col items-center rounded-xl border py-2 px-1 text-center transition ${
                 isActive
-                  ? 'bg-[#B83B2A]/7 text-[#B83B2A]'
-                  : 'text-[#5C554C] hover:bg-[#1F1C18]/4 hover:text-[#1F1C18]'
+                  ? 'border-[#B83B2A]/35 bg-[#B83B2A]/7 text-[#B83B2A]'
+                  : 'border-transparent text-[#5C554C] hover:border-[#1F1C18]/10 hover:bg-[#1F1C18]/4 hover:text-[#1F1C18]'
               }`}
             >
               {hasVectorMorph && stage.svgPaths.length > 0 ? (
-                <svg viewBox="0 0 200 200" className="mb-1 h-10 w-10 sm:h-12 sm:w-12">
+                <svg viewBox="0 0 200 200" className="mb-1 h-9 w-9 sm:h-11 sm:w-11">
                   <g fill={isActive ? '#B83B2A' : stage.accentColor} opacity={isActive ? 1 : 0.72}>
                     {stage.svgPaths.map((d, i) => (
                       <path key={i} d={d} />
@@ -94,8 +132,8 @@ export function EraTimeline({
                 </svg>
               ) : (
                 <span
-                  className="mb-1.5 h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: isActive ? '#B83B2A' : 'rgba(31,28,24,0.22)' }}
+                  className="mb-1.5 h-2 w-2 rounded-full transition-transform group-hover:scale-125"
+                  style={{ backgroundColor: isActive ? '#B83B2A' : stage.accentColor }}
                 />
               )}
 
