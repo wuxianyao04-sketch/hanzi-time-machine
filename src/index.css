@@ -28,11 +28,11 @@
 }
 
 .font-serif-sc {
-  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
 }
 
 .font-calligraphy {
-  font-family: "Ma Shan Zheng", "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif SC", serif;
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "FangSong", "Songti SC", "Noto Serif CJK SC", serif;
 }
 
 /* 宣纸微颗粒质感 */
