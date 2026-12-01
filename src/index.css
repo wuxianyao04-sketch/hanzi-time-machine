@@ -3,15 +3,8 @@
 :root {
   --paper-bg: #f7f3eb;
   --paper-card: #fcf9f2;
-  --paper-warm: #efe8da;
   --ink-primary: #1f1c18;
-  --ink-secondary: #5c554c;
-  --ink-muted: #8a8175;
   --cinnabar: #b83b2a;
-  --cinnabar-deep: #8e2417;
-  --bronze: #3a6b5c;
-  --ochre: #9a7b4f;
-  --gold: #c59b43;
 }
 
 @layer base {
@@ -34,7 +27,6 @@
   font-family: "Kaiti SC", "STKaiti", "KaiTi", "FangSong", "Songti SC", "Noto Serif CJK SC", serif;
 }
 
-/* 宣纸极淡质感 */
 .xuan-paper-surface {
   background-color: var(--paper-card);
   background-image:
@@ -43,7 +35,6 @@
   background-size: 24px 24px, 100% 100%;
 }
 
-/* 博物馆克制展板 */
 .museum-card {
   background-color: rgba(252, 249, 242, 0.94);
   border: 1px solid rgba(31, 28, 24, 0.08);
@@ -52,7 +43,6 @@
     0 10px 28px -18px rgba(31, 28, 24, 0.12);
 }
 
-/* 朱砂印章 */
 .seal-stamp {
   border: 1px solid rgba(184, 59, 42, 0.72);
   color: var(--cinnabar);
@@ -70,7 +60,6 @@
   text-orientation: upright;
 }
 
-/* 极简时空滑块 */
 input[type="range"].era-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -99,7 +88,7 @@ input[type="range"].era-slider::-webkit-slider-thumb {
   border: 2.5px solid #b83b2a;
   box-shadow: 0 1px 6px rgba(184, 59, 42, 0.3);
   cursor: grab;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease;
 }
 
 input[type="range"].era-slider::-webkit-slider-thumb:hover {
@@ -120,16 +109,6 @@ input[type="range"].era-slider::-moz-range-thumb {
   cursor: grab;
 }
 
-/* 隐藏原生滚动条（保留手势顺滑滚动） */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* 极淡细滚动条 */
 .subtle-scroll::-webkit-scrollbar {
   height: 4px;
   width: 4px;

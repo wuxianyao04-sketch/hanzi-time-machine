@@ -130,17 +130,18 @@ export function BookmarkExportModal({ isOpen, entry, onClose }: BookmarkExportMo
       548
     );
 
-    // 五体演变微缩展列
+    // 动态朝代演变微缩展列（适配 2~5 朝代矢量）
     const stages = entry.stages ?? [];
-    const hasVectors = stages.length === 5 && stages.every((s) => s.svgPaths.length > 0);
+    const hasVectors = stages.length >= 2 && stages.every((s) => s.svgPaths.length > 0);
     if (hasVectors) {
       ctx.fillStyle = '#8A8175';
       ctx.font = '500 20px "Noto Serif SC", serif';
-      ctx.fillText('— 三 千 年 五 体 演 变 脉 络 —', W / 2, 608);
+      ctx.fillText('— 字 形 演 变 脉 络 —', W / 2, 608);
 
+      const count = stages.length;
       const cellW = 112;
       const gap = 14;
-      const startX = (W - (cellW * 5 + gap * 4)) / 2;
+      const startX = (W - (cellW * count + gap * (count - 1))) / 2;
       const rowY = 636;
 
       stages.forEach((st, idx) => {

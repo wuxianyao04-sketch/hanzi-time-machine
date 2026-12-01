@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import type { CharacterEntry } from '../types/hanzi';
 import { isSpeechSupported, speakChinese, stopSpeaking } from '../services/speechService';
@@ -10,6 +10,12 @@ interface PronunciationCardProps {
 export function PronunciationCard({ entry }: PronunciationCardProps) {
   const [selectedPinyinIdx, setSelectedPinyinIdx] = useState(0);
   const [speakingMode, setSpeakingMode] = useState<'normal' | 'slow' | null>(null);
+
+  useEffect(() => {
+    setSelectedPinyinIdx(0);
+    setSpeakingMode(null);
+    return () => stopSpeaking();
+  }, [entry.char]);
 
   const pinyins = entry.pinyins.length > 0 ? entry.pinyins : ['—'];
   const activePinyin = pinyins[selectedPinyinIdx] ?? pinyins[0];

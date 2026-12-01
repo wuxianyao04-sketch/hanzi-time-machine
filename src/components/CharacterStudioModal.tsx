@@ -161,6 +161,15 @@ export function CharacterStudioModal({
       .map((s) => s.trim())
       .filter(Boolean);
 
+    // 保留有效动态朝代起点：优先从第一条非空路径所在朝代起步，否则沿用原字起点
+    const firstVectorIdx = stages.findIndex((s) => s.svgPaths.length > 0);
+    const initialOriginIdx = initialEntry.originEra
+      ? DEFAULT_ERAS_META.findIndex((m) => m.id === initialEntry.originEra)
+      : 0;
+    const startIdx = firstVectorIdx >= 0 ? firstVectorIdx : Math.max(0, initialOriginIdx);
+    const finalStages = stages.slice(startIdx);
+    const originEra = finalStages[0]?.id ?? 'regular';
+
     return {
       char: cleanChar,
       pinyins: pinyins.length > 0 ? pinyins : ['lín'],
@@ -169,8 +178,9 @@ export function CharacterStudioModal({
       structure: structure || '独体字',
       creationMethod,
       category: '字库工坊',
+      originEra,
       coreMeaning: coreMeaning || `汉字「${cleanChar}」的本义与字源演变。`,
-      stages,
+      stages: finalStages,
       etymologyStory: etymologyStory || `汉字「${cleanChar}」的历史演变与文化典故。`,
       memoryTip: '通过字库工坊自定义录入，刷新后仍保留在本地浏览器。',
       commonWords:

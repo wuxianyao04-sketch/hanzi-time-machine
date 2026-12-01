@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import type { CharacterEntry, WordItem } from '../types/hanzi';
-import { isSpeechSupported, speakChinese } from '../services/speechService';
+import { isSpeechSupported, speakChinese, stopSpeaking } from '../services/speechService';
 
 interface WordsAndIdiomsCardProps {
   entry: CharacterEntry;
@@ -10,6 +10,14 @@ interface WordsAndIdiomsCardProps {
 export function WordsAndIdiomsCard({ entry }: WordsAndIdiomsCardProps) {
   const [subTab, setSubTab] = useState<'words' | 'idioms'>('words');
   const [speakingWord, setSpeakingWord] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSpeakingWord(null);
+    if (subTab === 'idioms' && entry.idioms.length === 0) {
+      setSubTab('words');
+    }
+    return () => stopSpeaking();
+  }, [entry.char, entry.idioms.length, subTab]);
 
   const list: WordItem[] = subTab === 'words' ? entry.commonWords : entry.idioms;
   const speechOk = isSpeechSupported();

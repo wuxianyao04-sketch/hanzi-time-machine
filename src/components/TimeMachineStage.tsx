@@ -215,13 +215,18 @@ export function TimeMachineStage({
     [stages.length, hasVectorMorph, updateProgress]
   );
 
+  const targetBaseIndex =
+    tweenTarget !== null && stages.length > 1
+      ? Math.round(tweenTarget * (stages.length - 1))
+      : frame.activeIndex;
+
   const handlePrevEra = useCallback(() => {
-    handleJumpToEra(frame.activeIndex - 1);
-  }, [frame.activeIndex, handleJumpToEra]);
+    handleJumpToEra(targetBaseIndex - 1);
+  }, [targetBaseIndex, handleJumpToEra]);
 
   const handleNextEra = useCallback(() => {
-    handleJumpToEra(frame.activeIndex + 1);
-  }, [frame.activeIndex, handleJumpToEra]);
+    handleJumpToEra(targetBaseIndex + 1);
+  }, [targetBaseIndex, handleJumpToEra]);
 
   // 支持键盘左右箭头直接切换朝代（不拦截输入框打字）
   useEffect(() => {

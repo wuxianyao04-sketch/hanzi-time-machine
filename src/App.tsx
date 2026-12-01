@@ -207,20 +207,24 @@ export default function App() {
         </footer>
       </main>
 
-      <CharacterAtlasModal
-        isOpen={isAtlasModalOpen}
-        atlas={atlasSummary}
-        currentChar={currentEntry?.char ?? '日'}
-        onClose={() => setIsAtlasModalOpen(false)}
-        onSelectChar={(ch) => void handleSelectChar(ch)}
-      />
+      {isAtlasModalOpen && (
+        <CharacterAtlasModal
+          isOpen={isAtlasModalOpen}
+          atlas={atlasSummary}
+          currentChar={currentEntry?.char ?? '日'}
+          onClose={() => setIsAtlasModalOpen(false)}
+          onSelectChar={(ch) => void handleSelectChar(ch)}
+        />
+      )}
 
-      <AiSettingsModal
-        isOpen={isAiModalOpen}
-        config={aiConfig}
-        onClose={() => setIsAiModalOpen(false)}
-        onSave={handleSaveAiConfig}
-      />
+      {isAiModalOpen && (
+        <AiSettingsModal
+          isOpen={isAiModalOpen}
+          config={aiConfig}
+          onClose={() => setIsAiModalOpen(false)}
+          onSave={handleSaveAiConfig}
+        />
+      )}
 
       {currentEntry && isStudioModalOpen && (
         <CharacterStudioModal
@@ -231,7 +235,7 @@ export default function App() {
         />
       )}
 
-      {currentEntry && (
+      {currentEntry && isBookmarkModalOpen && (
         <BookmarkExportModal
           isOpen={isBookmarkModalOpen}
           entry={currentEntry}

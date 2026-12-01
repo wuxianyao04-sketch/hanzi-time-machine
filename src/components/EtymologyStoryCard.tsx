@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Lightbulb, Volume2 } from 'lucide-react';
 import type { CharacterEntry } from '../types/hanzi';
 import { isSpeechSupported, speakChinese, stopSpeaking } from '../services/speechService';
@@ -9,6 +9,11 @@ interface EtymologyStoryCardProps {
 
 export function EtymologyStoryCard({ entry }: EtymologyStoryCardProps) {
   const [isReading, setIsReading] = useState(false);
+
+  useEffect(() => {
+    setIsReading(false);
+    return () => stopSpeaking();
+  }, [entry.char]);
 
   const handleReadStory = () => {
     if (isReading) {

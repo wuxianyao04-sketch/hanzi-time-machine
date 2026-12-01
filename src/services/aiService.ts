@@ -166,12 +166,16 @@ export async function fetchAiCharacterEnrichment(
     : baseEntry.creationMethod;
 
   const eraNotes = (parsed.eraNotes ?? {}) as Record<string, string>;
-  const stages = DEFAULT_ERAS_META.map((meta) => ({
-    ...meta,
-    svgPaths: [],
+  const existingStages =
+    baseEntry.stages && baseEntry.stages.length > 0
+      ? baseEntry.stages
+      : DEFAULT_ERAS_META.map((meta) => ({ ...meta, svgPaths: [], evolutionNote: '' }));
+  const stages = existingStages.map((st) => ({
+    ...st,
     evolutionNote:
-      eraNotes[meta.id] ||
-      `「${char}」字在${meta.dynasty}${meta.name}阶段完成了向后世字形过渡的重要演变。`,
+      eraNotes[st.id] ||
+      st.evolutionNote ||
+      `「${char}」字在${st.dynasty}${st.name}阶段完成了向后世字形过渡的重要演变。`,
   }));
 
   const enriched: CharacterEntry = {

@@ -4,12 +4,7 @@ import type { ScriptEraId, ScriptStage } from '../types/hanzi';
 export interface MorphFrame {
   paths: string[];
   activeIndex: number;
-  fromIndex: number;
-  toIndex: number;
-  localT: number;
   activeStage: ScriptStage;
-  fromStage: ScriptStage;
-  toStage: ScriptStage;
   blendedColor: string;
   timelineYear: string;
 }
@@ -27,56 +22,36 @@ const ERA_YEAR_MAP: Record<ScriptEraId, number> = {
   regular: 220,
 };
 
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
-
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
+const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 function parseHexColor(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');
   const full =
     clean.length === 3
-      ? clean
-          .split('')
-          .map((c) => c + c)
-          .join('')
+      ? clean.replace(/./g, (c) => c + c)
       : clean.padEnd(6, '0').slice(0, 6);
   const r = parseInt(full.slice(0, 2), 16);
   const g = parseInt(full.slice(2, 4), 16);
   const b = parseInt(full.slice(4, 6), 16);
-  return [
-    Number.isNaN(r) ? 31 : r,
-    Number.isNaN(g) ? 28 : g,
-    Number.isNaN(b) ? 24 : b,
-  ];
+  return [Number.isNaN(r) ? 31 : r, Number.isNaN(g) ? 28 : g, Number.isNaN(b) ? 24 : b];
 }
 
 export function mixHexColor(a: string, b: string, t: number): string {
   const [r1, g1, b1] = parseHexColor(a);
   const [r2, g2, b2] = parseHexColor(b);
   const k = clamp(t, 0, 1);
-  const r = Math.round(r1 + (r2 - r1) * k);
-  const g = Math.round(g1 + (g2 - g1) * k);
-  const bl = Math.round(b1 + (b2 - b1) * k);
-  return `rgb(${r}, ${g}, ${bl})`;
+  return `rgb(${Math.round(r1 + (r2 - r1) * k)}, ${Math.round(g1 + (g2 - g1) * k)}, ${Math.round(b1 + (b2 - b1) * k)})`;
 }
 
 function formatYear(year: number): string {
   const rounded = Math.round(year);
-  if (rounded < 0) {
-    return `约公元前 ${Math.abs(rounded)} 年`;
-  }
-  return `公元 ${rounded} 年至今`;
+  return rounded < 0 ? `约公元前 ${Math.abs(rounded)} 年` : `公元 ${rounded} 年至今`;
 }
 
 function estimateCentroid(pathD: string): [number, number] {
   const nums = pathD.match(/-?\d+(\.\d+)?/g);
-  if (!nums || nums.length < 2) {
-    return [100, 100];
-  }
+  if (!nums || nums.length < 2) return [100, 100];
   let sx = 0;
   let sy = 0;
   let count = 0;
@@ -89,43 +64,62 @@ function estimateCentroid(pathD: string): [number, number] {
       count += 1;
     }
   }
-  if (count === 0) return [100, 100];
-  return [sx / count, sy / count];
+  return count > 0 ? [sx / count, sy / count] : [100, 100];
 }
 
-function distSq(a: [number, number], b: [number, number]): number {
-  const dx = a[0] - b[0];
-  const dy = a[1] - b[1];
-  return dx * dx + dy * dy;
+const distSq = (a: [number, number], b: [number, number]) =>
+  (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+
+/** 将较多路径集合按质心最近邻分组映射到较少路径集合，保证每组至少 1 条路径。 */
+function groupByNearestCentroid(many: string[], few: string[]): string[][] {
+  const manyC = many.map(estimateCentroid);
+  const fewC = few.map(estimateCentroid);
+  const groups: string[][] = few.map(() => []);
+  const used = new Set<number>();
+
+  for (let fi = 0; fi < few.length; fi++) {
+    let bestMi = 0;
+    let bestD = Infinity;
+    for (let mi = 0; mi < many.length; mi++) {
+      if (used.has(mi)) continue;
+      const d = distSq(manyC[mi], fewC[fi]);
+      if (d < bestD) {
+        bestD = d;
+        bestMi = mi;
+      }
+    }
+    used.add(bestMi);
+    groups[fi].push(many[bestMi]);
+  }
+
+  for (let mi = 0; mi < many.length; mi++) {
+    if (used.has(mi)) continue;
+    let bestFi = 0;
+    let bestD = Infinity;
+    for (let fi = 0; fi < few.length; fi++) {
+      const d = distSq(manyC[mi], fewC[fi]);
+      if (d < bestD) {
+        bestD = d;
+        bestFi = fi;
+      }
+    }
+    groups[bestFi].push(many[mi]);
+  }
+
+  return groups;
 }
 
-function safeInterpolate(fromPath: string, toPath: string): PathInterpolator {
+function safeMorph(from: string[], to: string[]): PathInterpolator {
   try {
-    return interpolate(fromPath, toPath, { maxSegmentLength: 4 });
+    if (from.length === 1 && to.length === 1) {
+      return interpolate(from[0], to[0], { maxSegmentLength: 4 });
+    }
+    if (to.length === 1) {
+      return combine(from, to[0], { maxSegmentLength: 5, single: true });
+    }
+    return separate(from[0], to, { maxSegmentLength: 5, single: true });
   } catch {
-    return (t: number) => (t < 0.5 ? fromPath : toPath);
-  }
-}
-
-function safeCombine(fromPaths: string[], toPath: string): PathInterpolator {
-  if (fromPaths.length === 1) {
-    return safeInterpolate(fromPaths[0], toPath);
-  }
-  try {
-    return combine(fromPaths, toPath, { maxSegmentLength: 5, single: true });
-  } catch {
-    return (t: number) => (t < 0.5 ? fromPaths[0] : toPath);
-  }
-}
-
-function safeSeparate(fromPath: string, toPaths: string[]): PathInterpolator {
-  if (toPaths.length === 1) {
-    return safeInterpolate(fromPath, toPaths[0]);
-  }
-  try {
-    return separate(fromPath, toPaths, { maxSegmentLength: 5, single: true });
-  } catch {
-    return (t: number) => (t < 0.5 ? fromPath : toPaths[0]);
+    return (t: number) => (t < 0.5 ? from[0] : to[0]);
   }
 }
 
@@ -134,86 +128,16 @@ function buildSegmentInterpolators(fromPaths: string[], toPaths: string[]): Path
   const validTo = toPaths.filter((p) => typeof p === 'string' && p.trim().length > 0);
 
   if (validFrom.length === 0 || validTo.length === 0) {
-    const fallback = validTo.length > 0 ? validTo : validFrom;
-    return fallback.map((p) => () => p);
+    return (validTo.length > 0 ? validTo : validFrom).map((p) => () => p);
   }
-
-  const fromCentroids = validFrom.map(estimateCentroid);
-  const toCentroids = validTo.map(estimateCentroid);
 
   if (validFrom.length >= validTo.length) {
-    const groups: string[][] = validTo.map(() => []);
-    const usedFrom = new Set<number>();
-
-    for (let ti = 0; ti < validTo.length; ti++) {
-      let bestFi = -1;
-      let bestD = Infinity;
-      for (let fi = 0; fi < validFrom.length; fi++) {
-        if (usedFrom.has(fi)) continue;
-        const d = distSq(fromCentroids[fi], toCentroids[ti]);
-        if (d < bestD) {
-          bestD = d;
-          bestFi = fi;
-        }
-      }
-      if (bestFi >= 0) {
-        usedFrom.add(bestFi);
-        groups[ti].push(validFrom[bestFi]);
-      }
-    }
-
-    for (let fi = 0; fi < validFrom.length; fi++) {
-      if (usedFrom.has(fi)) continue;
-      let bestTi = 0;
-      let bestD = Infinity;
-      for (let ti = 0; ti < validTo.length; ti++) {
-        const d = distSq(fromCentroids[fi], toCentroids[ti]);
-        if (d < bestD) {
-          bestD = d;
-          bestTi = ti;
-        }
-      }
-      groups[bestTi].push(validFrom[fi]);
-    }
-
-    return groups.map((srcList, ti) => safeCombine(srcList, validTo[ti]));
+    const groups = groupByNearestCentroid(validFrom, validTo);
+    return groups.map((srcList, ti) => safeMorph(srcList, [validTo[ti]]));
   }
 
-  const targetGroups: string[][] = validFrom.map(() => []);
-  const usedTo = new Set<number>();
-
-  for (let fi = 0; fi < validFrom.length; fi++) {
-    let bestTi = -1;
-    let bestD = Infinity;
-    for (let ti = 0; ti < validTo.length; ti++) {
-      if (usedTo.has(ti)) continue;
-      const d = distSq(fromCentroids[fi], toCentroids[ti]);
-      if (d < bestD) {
-        bestD = d;
-        bestTi = ti;
-      }
-    }
-    if (bestTi >= 0) {
-      usedTo.add(bestTi);
-      targetGroups[fi].push(validTo[bestTi]);
-    }
-  }
-
-  for (let ti = 0; ti < validTo.length; ti++) {
-    if (usedTo.has(ti)) continue;
-    let bestFi = 0;
-    let bestD = Infinity;
-    for (let fi = 0; fi < validFrom.length; fi++) {
-      const d = distSq(fromCentroids[fi], toCentroids[ti]);
-      if (d < bestD) {
-        bestD = d;
-        bestFi = fi;
-      }
-    }
-    targetGroups[bestFi].push(validTo[ti]);
-  }
-
-  return targetGroups.map((dstList, fi) => safeSeparate(validFrom[fi], dstList));
+  const groups = groupByNearestCentroid(validTo, validFrom);
+  return groups.map((dstList, fi) => safeMorph([validFrom[fi]], dstList));
 }
 
 export function compileMorphTimeline(stages: ScriptStage[]): CompiledMorphTimeline {
@@ -234,12 +158,7 @@ export function compileMorphTimeline(stages: ScriptStage[]): CompiledMorphTimeli
         return {
           paths: stages[0].svgPaths,
           activeIndex: 0,
-          fromIndex: 0,
-          toIndex: 0,
-          localT: 0,
           activeStage: stages[0],
-          fromStage: stages[0],
-          toStage: stages[0],
           blendedColor: stages[0].accentColor,
           timelineYear: stages[0].yearLabel,
         };
@@ -251,44 +170,28 @@ export function compileMorphTimeline(stages: ScriptStage[]): CompiledMorphTimeli
       const localT = clamp(scaled - fromIndex, 0, 1);
       const easedT = easeInOutCubic(localT);
 
-      let paths: string[];
-      if (localT <= 0.002) {
-        paths = stages[fromIndex].svgPaths;
-      } else if (localT >= 0.998) {
-        paths = stages[toIndex].svgPaths;
-      } else {
-        const interpolators = segmentInterpolators[fromIndex];
-        paths = interpolators.map((fn) => fn(easedT));
-      }
+      const paths =
+        localT <= 0.002
+          ? stages[fromIndex].svgPaths
+          : localT >= 0.998
+            ? stages[toIndex].svgPaths
+            : segmentInterpolators[fromIndex].map((fn) => fn(easedT));
 
       const activeIndex = localT < 0.5 ? fromIndex : toIndex;
-      const blendedColor = mixHexColor(
-        stages[fromIndex].accentColor,
-        stages[toIndex].accentColor,
-        localT
-      );
-
-      // 动态朝代起点：按当前阶段真实 era.id 映射年份，不再硬编码从商代开始
       const y0 = ERA_YEAR_MAP[stages[fromIndex].id] ?? -221;
       const y1 = ERA_YEAR_MAP[stages[toIndex].id] ?? 220;
-      const currentYear = y0 + (y1 - y0) * localT;
 
       return {
         paths,
         activeIndex,
-        fromIndex,
-        toIndex,
-        localT,
         activeStage: stages[activeIndex],
-        fromStage: stages[fromIndex],
-        toStage: stages[toIndex],
-        blendedColor,
+        blendedColor: mixHexColor(stages[fromIndex].accentColor, stages[toIndex].accentColor, localT),
         timelineYear:
           progress >= 0.99
             ? stages[stages.length - 1].yearLabel
             : progress <= 0.01
               ? stages[0].yearLabel
-              : formatYear(currentYear),
+              : formatYear(y0 + (y1 - y0) * localT),
       };
     },
   };

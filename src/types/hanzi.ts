@@ -44,15 +44,6 @@ export interface CharacterEntry {
   source: 'curated' | 'studio' | 'atlas' | 'local' | 'ai';
 }
 
-export interface CharacterIndexItem {
-  char: string;
-  pinyin: string;
-  creationMethod: CreationMethod;
-  category: string;
-  originEra?: ScriptEraId;
-  source?: 'curated' | 'studio';
-}
-
 export interface AtlasEntry {
   char: string;
   pinyin: string;
@@ -68,27 +59,6 @@ export interface AtlasLibrarySummary {
   totalCount: number;
   eraCounts: Record<ScriptEraId, number>;
   items: AtlasEntry[];
-}
-
-export interface PackIndexEntry {
-  packId: string;
-  title: string;
-  description: string;
-  path: string;
-  characters: CharacterIndexItem[];
-}
-
-export interface LibraryIndex {
-  version: string;
-  updatedAt: string;
-  packs: PackIndexEntry[];
-}
-
-export interface CharacterPack {
-  packId: string;
-  title: string;
-  version: string;
-  characters: Omit<CharacterEntry, 'source'>[];
 }
 
 export interface AiConfig {
