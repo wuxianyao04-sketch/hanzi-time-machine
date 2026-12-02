@@ -7,6 +7,7 @@ import { EraTimeline } from './EraTimeline';
 
 interface TimeMachineStageProps {
   entry: CharacterEntry;
+  autoPlayReady?: boolean;
   aiEnabled: boolean;
   isEnrichingAi: boolean;
   onTriggerAiEnrich: () => void;
@@ -99,6 +100,7 @@ function EraBackdropPattern({ eraId, color }: { eraId: ScriptEraId; color: strin
 
 export function TimeMachineStage({
   entry,
+  autoPlayReady = true,
   aiEnabled,
   isEnrichingAi,
   onTriggerAiEnrich,
@@ -134,8 +136,8 @@ export function TimeMachineStage({
     updateProgress(0);
     setTweenTarget(null);
     lastTimeRef.current = null;
-    setIsPlaying(hasVectorMorph);
-  }, [entry.char, hasVectorMorph, updateProgress]);
+    setIsPlaying(hasVectorMorph && autoPlayReady);
+  }, [entry.char, hasVectorMorph, autoPlayReady, updateProgress]);
 
   useEffect(() => {
     if (!isPlaying && tweenTarget === null) {

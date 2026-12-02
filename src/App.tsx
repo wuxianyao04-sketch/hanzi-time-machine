@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import type { AiConfig, AtlasLibrarySummary, CharacterEntry } from './types/hanzi';
 import { loadAtlasIndex, resolveCharacter, saveStudioCharacter } from './services/hanziService';
@@ -14,6 +14,7 @@ import { AiSettingsModal } from './components/AiSettingsModal';
 import { CharacterStudioModal } from './components/CharacterStudioModal';
 import { BookmarkExportModal } from './components/BookmarkExportModal';
 import { CharacterAtlasModal } from './components/CharacterAtlasModal';
+import { IntroOverlay } from './components/IntroOverlay';
 
 type ScrollTab = 'stroke' | 'story' | 'words';
 
@@ -24,6 +25,7 @@ const SCROLL_TABS: { id: ScrollTab; label: string }[] = [
 ];
 
 export default function App() {
+  const [showIntro, setShowIntro] = useState(true);
   const [atlasSummary, setAtlasSummary] = useState<AtlasLibrarySummary | null>(null);
   const [currentEntry, setCurrentEntry] = useState<CharacterEntry | null>(null);
   const [activeTab, setActiveTab] = useState<ScrollTab>('stroke');
@@ -118,8 +120,16 @@ export default function App() {
     showToast('ok', `已将「${entry.char}」注入字库并立即呈现`);
   };
 
+  const handleFinishIntro = useCallback(() => {
+    setShowIntro(false);
+  }, []);
+
   return (
     <div className="min-h-screen pb-10">
+      <AnimatePresence>
+        {showIntro && <IntroOverlay onFinish={handleFinishIntro} />}
+      </AnimatePresence>
+
       <HeaderSearch
         totalAtlasCount={atlasSummary?.totalCount ?? 3500}
         aiEnabled={aiConfig.enabled && Boolean(aiConfig.apiKey.trim())}
@@ -159,6 +169,7 @@ export default function App() {
             <div className="flex min-w-0 flex-col">
               <TimeMachineStage
                 entry={currentEntry}
+                autoPlayReady={!showIntro}
                 aiEnabled={aiConfig.enabled && Boolean(aiConfig.apiKey.trim())}
                 isEnrichingAi={isEnrichingAi}
                 onTriggerAiEnrich={() => void handleTriggerAiEnrich()}
